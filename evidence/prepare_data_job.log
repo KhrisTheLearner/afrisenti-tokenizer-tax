@@ -1,0 +1,62 @@
+
+[notice] A new release of pip is available: 24.3.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+[00:16:16] parquet commit pinned to 676cfb15a6761c643d860dcb53bac976e5db2dfc; the branch points to 676cfb15a6761c643d860dcb53bac976e5db2dfc today
+[00:16:16] versions {'python': '3.12.9', 'pandas': '3.0.3', 'pyarrow': '24.0.0', 'datasets': '5.0.0', 'huggingface_hub': '0.36.2'}; the libraries match October
+[00:16:21] kin: 3241 training tweets after the copies are removed, 0 tweets unwrapped (5 s)
+[00:16:21] kin reproduces all 22 e501 counts, so the other eleven languages follow
+[00:16:25] swa: 1806 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
+[00:16:28] tso: 804 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
+[00:16:30] arq: 1649 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
+[00:16:33] por: 3030 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
+[00:16:36] twi: 3212 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
+[00:16:40] pcm: 3875 training tweets after the copies are removed, 0 tweets unwrapped (4 s)
+[00:16:43] ary: 5581 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
+[00:16:47] amh: 5984 training tweets after the copies are removed, 1999 tweets unwrapped (3 s)
+[00:16:50] yor: 8285 training tweets after the copies are removed, 0 tweets unwrapped (4 s)
+[00:16:53] ibo: 10154 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
+[00:16:57] hau: 13957 training tweets after the copies are removed, 0 tweets unwrapped (4 s)
+[00:16:57] all 456 counts match the October audit (12 languages x 38 measures)
+lang                      kin   swa  tso   arq   por   twi   pcm   ary   amh   yor    ibo    hau    all
+train_raw                3302  1810  804  1651  3063  3481  5121  5583  5984  8522  10192  14172  63685
+val                       827   453  203   414   767   388  1281   494  1497  2090   1841   2677  12932
+test                     1026   748  254   958  3662   949  4154  2961  1999  4515   3682   5303  30211
+mention_runs             1621     0  181   615   798     0     0   413   382   821   3481   2275  10587
+links                    1607     0  348     0  2272     0     0   145     0  2244   3045    513  10174
+text_changed             2950   548  523   807  3048     0     0   744  3844  2941   6341   2719  24465
+empty_after_norm            0     0    0     0     0     0     0     0     0     0      0      0      0
+wrapped_train               0     0    0     0     0     0     0     0     0     0      0      0      0
+wrapped_val                 0     0    0     0     0     0     0     0     0     0      0      0      0
+wrapped_test                0     0    0     0     0     0     0     0  1999     0      0      0   1999
+val_in_train               32     3    0     2    33    74   258     2     0   237     38    215    894
+val_in_train_difflabel      7     0    0     0     9    14    16     0     0     6      6     13     71
+test_in_train              29     1    0     0     0   195   926     0     0     0      0      0   1151
+test_in_train_difflabel     7     1    0     0     0    43   112     0     0     0      0      0    163
+test_in_val                 8     0    0     0     0    24   256     0     0     0      0      0    288
+train_removed              61     4    0     2    33   269  1246     2     0   237     38    215   2107
+train_dup_rows             86    15    0    20   160   752   740    40     4     0      0      0   1817
+train_dup_texts            43     7    0    10    80   376   351    20     2     0      0      0    889
+train_dup_conflicts         9     3    0     0    19    87    17     0     0     0      0      0    135
+train_final              3241  1806  804  1649  3030  3212  3875  5581  5984  8285  10154  13957  61578
+train_positive            883   546  384   415   676  1533  1344  1756  1332  3438   3073   4611  19991
+train_neutral            1237  1069  136   342  1578   486    55  2161  3104  3021   4500   4873  22562
+train_negative           1121   191  284   892   776  1193  2476  1664  1548  1826   2581   4473  19025
+val_positive              225   137   96   105   171   183   447   167   333   884    560    887   4195
+val_neutral               315   268   35    86   400    58    21   189   776   763    811    896   4618
+val_negative              287    48   72   223   196   147   813   138   388   443    470    894   4119
+test_positive             278   224  121   329   628   450  1397  1144   438  1918   1118   1755   9800
+test_neutral              393   444   43   154  2379   146   431   967   224  1616   1621   1789  10207
+test_negative             355    80   90   475   655   353  2326   850  1337   981    943   1759  10204
+straight_train            665     0   14     0    16     0     0  1820     0  1995   1291   1252   7053
+straight_val              183     0    5     0     4     0     0   155     0   484    241    249   1321
+straight_test             236     0    6     0    17     0     0    45     0     0      0      0    304
+curly_train               189     0    1     0     4     0     0     0    12    73    320    168    767
+curly_val                  53     0    2     0     1     0     0     0     3    13     57     40    169
+curly_test                 67     0    0     0    11     0     0    10     2     0      0      0     90
+other_train                 7     0    0     0     0     2     0     0     6    18     19     21     73
+other_val                   0     0    0     0     0     0     0     0     1     0      0      2      3
+other_test                  2     0    0     0     4     0     0     1     0     0      2      1     10
+[00:16:57] the retyped set reproduces all 8 Cell 1.2 counts: 1026 of 1026 tweets changed, 2679 of 14188 words
+[00:16:58] saved data/afrisenti_normalized.parquet: 106828 rows, sha256 e6e8b347b2c54726f460dc711a590c971a938dea92847416cffe89953063ce5e
+[00:16:58] saved data/kin_test_retyped.csv: 1026 rows, sha256 9ff95d4d40bd7ae8367d46bc74f092b8fcabf9dd599410c5152fc0befdd5d132
+[00:16:58] saved results/prepare_data_check.json; all checks passed in 41.9 s, peak memory 335 MB
