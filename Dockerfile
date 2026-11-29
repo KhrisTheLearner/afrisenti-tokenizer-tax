@@ -1,0 +1,18 @@
+# Dockerfile: the image for the Tokenizer Tax study on Nautilus, built by GitLab CI/CD with Kaniko.
+# For now it holds the code and the data-preparation packages (CPU only); the training packages come in Exercise 6.01.
+FROM python:3.12.9-slim
+
+# Print Python output at once, so kubectl logs is live
+ENV PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+# The package lists first: this layer is rebuilt only when they change, not at every code change
+COPY requirements.txt requirements-image.txt ./
+RUN pip install --no-cache-dir --root-user-action=ignore -c requirements.txt -r requirements-image.txt
+
+# Then the code
+COPY . .
+
+# What a container runs when the Job gives no command of its own
+CMD ["python", "scripts/prepare_data.py"]

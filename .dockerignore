@@ -1,0 +1,17 @@
+# .dockerignore: what stays out of the image. The image needs scripts/, data/ (the small reference CSVs) and the two requirements files.
+# Git history and Python leftovers
+.git
+**/__pycache__
+**/*.pyc
+**/.ipynb_checkpoints
+# Not needed to run the Jobs
+paper/
+notebooks/
+evidence/
+k8s/
+# October's outputs stay out, so a Nautilus run starts from zero (run_grid.py skips runs already in results/grid.csv)
+results/
+# The tweets never go into the image, even when it is built from a copy that has them (git ignores them too)
+data/*.parquet
+data/*.npz
+data/kin_test_retyped.csv

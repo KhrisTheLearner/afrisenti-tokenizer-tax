@@ -1,0 +1,5 @@
+# What the image installs. The versions come from requirements.txt (pip install -c requirements.txt).
+pandas
+pyarrow
+datasets
+huggingface_hub
