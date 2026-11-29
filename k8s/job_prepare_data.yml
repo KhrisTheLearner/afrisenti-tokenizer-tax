@@ -38,7 +38,7 @@ spec:
               git log -1 --format="code at %H: %s"
           env:
             - name: CODE_COMMIT
-              value: "62d1f305d0f53663b2889ab67a075b6d38957616"   # the commit that adds scripts/prepare_data.py, filled in after the push
+              value: "d8001385b72fb055883a9ef508003325feb11158"   # the commit that adds scripts/prepare_data.py, filled in after the push
           resources:
             requests:
               cpu: 250m

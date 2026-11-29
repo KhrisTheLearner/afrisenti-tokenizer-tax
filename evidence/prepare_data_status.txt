@@ -1,5 +1,5 @@
 NAME                           STATUS     COMPLETIONS   DURATION   AGE   CONTAINERS     IMAGES               SELECTOR
-job.batch/prepare-data-cmmnh   Complete   1/1           89s        10m   prepare-data   python:3.12.9-slim   batch.kubernetes.io/controller-uid=3627adaa-813c-4cb5-949f-9a037201ccd3
+job.batch/prepare-data-cmmnh   Complete   1/1           101s       24m   prepare-data   python:3.12.9-slim   batch.kubernetes.io/controller-uid=065e8986-fbd1-4816-9811-c660c44b296f
 
-NAME                           READY   STATUS      RESTARTS   AGE   IP              NODE                          NOMINATED NODE   READINESS GATES
-pod/prepare-data-cmmnh-n9pds   0/1     Completed   0          10m   10.244.187.25   node-1-1.sdsc.optiputer.net   <none>           <none>
+NAME                           READY   STATUS      RESTARTS   AGE   IP              NODE                         NOMINATED NODE   READINESS GATES
+pod/prepare-data-cmmnh-jvgr8   0/1     Completed   0          24m   10.244.157.10   hcc-nrp-shor-c5921.unl.edu   <none>           <none>

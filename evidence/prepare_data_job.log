@@ -1,22 +1,22 @@
 
 [notice] A new release of pip is available: 24.3.1 -> 26.3
 [notice] To update, run: pip install --upgrade pip
-[00:16:16] parquet commit pinned to 676cfb15a6761c643d860dcb53bac976e5db2dfc; the branch points to 676cfb15a6761c643d860dcb53bac976e5db2dfc today
-[00:16:16] versions {'python': '3.12.9', 'pandas': '3.0.3', 'pyarrow': '24.0.0', 'datasets': '5.0.0', 'huggingface_hub': '0.36.2'}; the libraries match October
-[00:16:21] kin: 3241 training tweets after the copies are removed, 0 tweets unwrapped (5 s)
-[00:16:21] kin reproduces all 22 e501 counts, so the other eleven languages follow
-[00:16:25] swa: 1806 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
-[00:16:28] tso: 804 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
-[00:16:30] arq: 1649 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
-[00:16:33] por: 3030 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
-[00:16:36] twi: 3212 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
-[00:16:40] pcm: 3875 training tweets after the copies are removed, 0 tweets unwrapped (4 s)
-[00:16:43] ary: 5581 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
-[00:16:47] amh: 5984 training tweets after the copies are removed, 1999 tweets unwrapped (3 s)
-[00:16:50] yor: 8285 training tweets after the copies are removed, 0 tweets unwrapped (4 s)
-[00:16:53] ibo: 10154 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
-[00:16:57] hau: 13957 training tweets after the copies are removed, 0 tweets unwrapped (4 s)
-[00:16:57] all 456 counts match the October audit (12 languages x 38 measures)
+[05:23:49] parquet commit pinned to 676cfb15a6761c643d860dcb53bac976e5db2dfc; the branch points to 676cfb15a6761c643d860dcb53bac976e5db2dfc today
+[05:23:49] versions {'python': '3.12.9', 'pandas': '3.0.3', 'pyarrow': '24.0.0', 'datasets': '5.0.0', 'huggingface_hub': '0.36.2'}; the libraries match October
+[05:23:52] kin: 3241 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
+[05:23:52] kin reproduces all 22 e501 counts, so the other eleven languages follow
+[05:23:55] swa: 1806 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
+[05:23:57] tso: 804 training tweets after the copies are removed, 0 tweets unwrapped (2 s)
+[05:23:59] arq: 1649 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
+[05:24:03] por: 3030 training tweets after the copies are removed, 0 tweets unwrapped (4 s)
+[05:24:06] twi: 3212 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
+[05:24:09] pcm: 3875 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
+[05:24:12] ary: 5581 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
+[05:24:16] amh: 5984 training tweets after the copies are removed, 1999 tweets unwrapped (3 s)
+[05:24:20] yor: 8285 training tweets after the copies are removed, 0 tweets unwrapped (4 s)
+[05:24:23] ibo: 10154 training tweets after the copies are removed, 0 tweets unwrapped (3 s)
+[05:24:27] hau: 13957 training tweets after the copies are removed, 0 tweets unwrapped (4 s)
+[05:24:27] all 456 counts match the October audit (12 languages x 38 measures)
 lang                      kin   swa  tso   arq   por   twi   pcm   ary   amh   yor    ibo    hau    all
 train_raw                3302  1810  804  1651  3063  3481  5121  5583  5984  8522  10192  14172  63685
 val                       827   453  203   414   767   388  1281   494  1497  2090   1841   2677  12932
@@ -56,7 +56,7 @@ curly_test                 67     0    0     0    11     0     0    10     2    
 other_train                 7     0    0     0     0     2     0     0     6    18     19     21     73
 other_val                   0     0    0     0     0     0     0     0     1     0      0      2      3
 other_test                  2     0    0     0     4     0     0     1     0     0      2      1     10
-[00:16:57] the retyped set reproduces all 8 Cell 1.2 counts: 1026 of 1026 tweets changed, 2679 of 14188 words
-[00:16:58] saved data/afrisenti_normalized.parquet: 106828 rows, sha256 e6e8b347b2c54726f460dc711a590c971a938dea92847416cffe89953063ce5e
-[00:16:58] saved data/kin_test_retyped.csv: 1026 rows, sha256 9ff95d4d40bd7ae8367d46bc74f092b8fcabf9dd599410c5152fc0befdd5d132
-[00:16:58] saved results/prepare_data_check.json; all checks passed in 41.9 s, peak memory 335 MB
+[05:24:27] the retyped set reproduces all 8 Cell 1.2 counts: 1026 of 1026 tweets changed, 2679 of 14188 words
+[05:24:28] saved data/afrisenti_normalized.parquet: 106828 rows, sha256 e6e8b347b2c54726f460dc711a590c971a938dea92847416cffe89953063ce5e
+[05:24:28] saved data/kin_test_retyped.csv: 1026 rows, sha256 9ff95d4d40bd7ae8367d46bc74f092b8fcabf9dd599410c5152fc0befdd5d132
+[05:24:28] saved results/prepare_data_check.json; all checks passed in 40.1 s, peak memory 313 MB
