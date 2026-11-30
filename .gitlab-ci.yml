@@ -1,0 +1,18 @@
+# .gitlab-ci.yml: builds the Dockerfile with Kaniko and pushes the image to this project's Container Registry on NRP GitLab.
+# Based on the Lab 6.02 template (DATA_SCI 8420). My change: the job runs only for the default branch (main).
+image: ghcr.io/kaniko-build/dist/osscontainertools-kaniko/executor:latest-debug
+
+stages:
+- build-and-push
+
+build-and-push-job:
+  stage: build-and-push
+  rules:
+  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH   # only main, so "latest" always means the newest commit on main
+  variables:
+    GODEBUG: "http2client=0"   # kept from the template: Kaniko (a Go program) talks to the registry over HTTP/1.1, not HTTP/2
+  script:
+  # Log in to the project's registry with the credentials GitLab gives every pipeline run
+  - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+  # Build the Dockerfile and push the image twice: tagged with the commit's short SHA, and as latest
+  - /kaniko/executor --cache=true --push-retry=10 --context $CI_PROJECT_DIR --dockerfile $CI_PROJECT_DIR/Dockerfile --destination $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA --destination $CI_REGISTRY_IMAGE:latest
