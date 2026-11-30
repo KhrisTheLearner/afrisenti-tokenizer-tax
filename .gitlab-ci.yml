@@ -15,4 +15,6 @@ build-and-push-job:
   # Log in to the project's registry with the credentials GitLab gives every pipeline run
   - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
   # Build the Dockerfile and push the image twice: tagged with the commit's short SHA, and as latest
-  - /kaniko/executor --cache=true --push-retry=10 --context $CI_PROJECT_DIR --dockerfile $CI_PROJECT_DIR/Dockerfile --destination $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA --destination $CI_REGISTRY_IMAGE:latest
+  # --compressed-caching=false: Kaniko's README advises it when a large build runs out of memory.
+  # The first build with torch and CUDA (a multi-GB layer) was killed during the snapshot (exit code 137, pipeline #95376).
+  - /kaniko/executor --cache=true --compressed-caching=false --push-retry=10 --context $CI_PROJECT_DIR --dockerfile $CI_PROJECT_DIR/Dockerfile --destination $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA --destination $CI_REGISTRY_IMAGE:latest
