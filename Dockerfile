@@ -1,5 +1,5 @@
 # Dockerfile: the image for the Tokenizer Tax study on Nautilus, built by GitLab CI/CD with Kaniko.
-# For now it holds the code and the data-preparation packages (CPU only); the training packages come in Exercise 6.01.
+# It holds the code and every package the Jobs need: data preparation, and the grid with the CUDA 13 build of torch (GPU nodes need driver 580 or newer).
 FROM python:3.12.9-slim
 
 # Print Python output at once, so kubectl logs is live

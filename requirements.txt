@@ -13,3 +13,5 @@ nltk==3.9.4
 # matplotlib as recorded in results/fig_gain_vs_tpw.pdf; joblib is installed with scikit-learn
 joblib
 matplotlib==3.11.0
+# accelerate: the Trainer needs it, but the October runs did not record its version; 1.14.0 was the current release when that environment was installed (late June 2026)
+accelerate==1.14.0

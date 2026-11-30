@@ -1,5 +1,13 @@
 # What the image installs. The versions come from requirements.txt (pip install -c requirements.txt).
+# Data preparation (prepare_data.py)
 pandas
 pyarrow
 datasets
 huggingface_hub
+# The grid (run_grid.py): TF-IDF, LaBSE and AfroXLMR fine-tuning
+numpy
+scikit-learn
+torch
+transformers
+sentence-transformers
+accelerate

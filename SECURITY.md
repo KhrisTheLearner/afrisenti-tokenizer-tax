@@ -21,5 +21,6 @@ If you find a security problem in this repository, such as a leaked credential, 
 | transformers | 4.57.6 | 9, fixed in 5.x | Only the two pinned models are loaded, without remote code, and training never resumes from an outside checkpoint. |
 | datasets | 5.0.0 | 1, fixed in 5.0.1 | The advisory concerns folder-based dataset builders; this code reads parquet files at a recorded commit. |
 | torch | 2.12.1 | 1, fixed in 2.13.0 | The advisory concerns `torch.jit.script`, which this code does not use. |
+| accelerate | 1.14.0 | 1 (checked Nov 30, 2026), fixed in 1.15.0 | The advisory concerns `load_checkpoint_in_model` and `load_checkpoint_and_dispatch`, which this code never calls; the models load at pinned commits. |
 
 Run the code in its own virtual environment, as the README shows. If you reuse it for new work rather than to reproduce the paper, upgrade these packages first; a newer NLTK may count `TweetTokenizer` words slightly differently.
