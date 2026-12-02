@@ -1,0 +1,97 @@
+Name:             gpu-check-cmmnh
+Namespace:        gp-engine-mizzou-dsa-cloud
+Priority:         0
+Service Account:  default
+Node:             hcc-nrp-shor-c6021.unl.edu/129.93.153.133
+Start Time:       Wed, 02 Dec 2026 14:35:45 +0000
+Labels:           app=afrisenti-tokenizer-tax
+                  owner=cmmnh
+Annotations:      cni.projectcalico.org/containerID: 49bd52a0db8e1bfb16bdc87dd6c9b2264d6b1339d1e2b81a2e05d24ecf6ed853
+                  cni.projectcalico.org/podIP: 
+                  cni.projectcalico.org/podIPs: 
+                  kubernetes.io/limit-ranger:
+                    LimitRanger plugin set: ephemeral-storage request for container gpu-check; ephemeral-storage limit for container gpu-check
+                  nrp.ai/username: http://cilogon.org/serverE/users/501216
+Status:           Succeeded
+IP:               10.244.169.53
+IPs:
+  IP:  10.244.169.53
+  IP:  fdf0:17b3:c3ec:1f79:10:0:e:29d6
+Containers:
+  gpu-check:
+    Container ID:  containerd://ab159bd9524b93bb578c54ed2ef79b63b64651b654e9638f9957dc47aebac1c9
+    Image:         gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax:88de0b4a
+    Image ID:      gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax@sha256:4657a73d51a66686803914314ff44cce9c29e00f7efdae12ad283a974f2ca1d2
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      bash
+      -c
+    Args:
+      echo "node: $NODE_NAME"
+      nvidia-smi || echo "nvidia-smi not available in this container"
+      python - <<'EOF'
+      import time, torch
+      print("torch", torch.__version__, "| built for CUDA", torch.version.cuda)
+      ok = torch.cuda.is_available()
+      print("cuda available:", ok)
+      if not ok:
+          raise SystemExit(1)
+      print("GPU:", torch.cuda.get_device_name(0), "| capability", torch.cuda.get_device_capability(0))
+      print("bf16 supported:", torch.cuda.is_bf16_supported())
+      for dt in (torch.float32, torch.float16, torch.bfloat16):
+          a = torch.randn(4096, 4096, device="cuda", dtype=dt)
+          b = torch.randn(4096, 4096, device="cuda", dtype=dt)
+          torch.cuda.synchronize(); t = time.time()
+          c = a @ b
+          torch.cuda.synchronize()
+          print(dt, "matmul ok in", round(time.time() - t, 3), "s | all finite:", torch.isfinite(c).all().item())
+      free, total = torch.cuda.mem_get_info()
+      print("GPU memory free/total (GB):", round(free / 1e9, 1), "/", round(total / 1e9, 1))
+      print("GPU CHECK PASSED")
+      EOF
+      
+    State:          Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Wed, 02 Dec 2026 14:38:00 +0000
+      Finished:     Wed, 02 Dec 2026 14:38:04 +0000
+    Ready:          False
+    Restart Count:  0
+    Limits:
+      cpu:                1200m
+      ephemeral-storage:  50Gi
+      memory:             4800Mi
+      nvidia.com/gpu:     1
+    Requests:
+      cpu:                1
+      ephemeral-storage:  0
+      memory:             4Gi
+      nvidia.com/gpu:     1
+    Environment:
+      NVIDIA_DRIVER_CAPABILITIES:  compute,utility
+      NODE_NAME:                    (v1:spec.nodeName)
+    Mounts:                        <none>
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   False 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:                      <none>
+QoS Class:                    Burstable
+Node-Selectors:               <none>
+Tolerations:                  node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                              node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+                              nvidia.com/gpu:PreferNoSchedule op=Exists
+Events:
+  Type     Reason            Age                From               Message
+  ----     ------            ----               ----               -------
+  Warning  FailedScheduling  23m                default-scheduler  0/537 nodes are available: 205 node(s) didn't match Pod's node affinity/selector, 226 node(s) had untolerated taint(s), 25 node(s) were unschedulable, 6 Insufficient memory, 80 Insufficient nvidia.com/gpu, 9 Insufficient cpu. no new claims to deallocate, preemption: 0/537 nodes are available: 34 Insufficient nvidia.com/gpu, 41 No preemption victims found for incoming pod, 462 Preemption is not helpful for scheduling.
+  Warning  FailedScheduling  22m (x2 over 22m)  default-scheduler  0/537 nodes are available: 205 node(s) didn't match Pod's node affinity/selector, 226 node(s) had untolerated taint(s), 25 node(s) were unschedulable, 6 Insufficient memory, 80 Insufficient nvidia.com/gpu, 9 Insufficient cpu. no new claims to deallocate, preemption: 0/537 nodes are available: 34 Insufficient nvidia.com/gpu, 41 No preemption victims found for incoming pod, 462 Preemption is not helpful for scheduling.
+  Normal   Scheduled         22m                default-scheduler  Successfully assigned gp-engine-mizzou-dsa-cloud/gpu-check-cmmnh to hcc-nrp-shor-c6021.unl.edu
+  Normal   Pulling           22m                kubelet            spec.containers{gpu-check}: Pulling image "gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax:88de0b4a"
+  Normal   Pulled            20m                kubelet            spec.containers{gpu-check}: Successfully pulled image "gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax:88de0b4a" in 2m12.234s (2m12.234s including waiting). Image size: 3253103059 bytes.
+  Normal   Created           20m                kubelet            spec.containers{gpu-check}: Created container: gpu-check
+  Normal   Started           20m                kubelet            spec.containers{gpu-check}: Started container gpu-check
