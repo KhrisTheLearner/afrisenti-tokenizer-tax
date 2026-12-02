@@ -4,6 +4,7 @@
 # All checks on the data run before anything is written. If one fails, the script stops with exit code 1 and writes nothing, so the Job shows Failed.
 # It prints counts only, never a tweet, so its log can be kept in the repository as evidence.
 # Usage, from the repository folder: python scripts/prepare_data.py
+# On Nautilus, TOKTAX_WORK_DIR points the outputs to a folder on the PVC (default: the repository folder).
 import hashlib, json, os, platform, random, re, resource, socket, sys, time
 from pathlib import Path
 import pandas as pd
@@ -15,11 +16,12 @@ T0 = time.time() # the start, for the timings
 datasets.disable_progress_bars() # no progress bars in the Job log
 huggingface_hub.utils.disable_progress_bars() # nor while the files download
 
-ROOT = Path(__file__).resolve().parents[1] # the repository folder, one level above scripts/, as in run_grid.py
+ROOT = Path(__file__).resolve().parents[1] # the repository folder, one level above scripts/, as in run_grid.py: the code and the reference files, read only
+WORK = Path(os.environ.get("TOKTAX_WORK_DIR", ROOT)) # where the outputs go: the repository folder by default; on Nautilus a folder on the PVC, so the image's files are never hidden
 AUDIT_PATH = ROOT / "data" / "afrisenti_audit.csv" # Cell 1.1's counts from October, kept in git: the reference this run must match, read only
-NORM_PATH = ROOT / "data" / "afrisenti_normalized.parquet" # output 1: every tweet with its normalized text; ignored by git
-RETYPED_PATH = ROOT / "data" / "kin_test_retyped.csv" # output 2: the retyped Kinyarwanda test set; ignored by git
-CHECK_PATH = ROOT / "results" / "prepare_data_check.json" # output 3: a short summary of this run, counts and file hashes only, safe to commit
+NORM_PATH = WORK / "data" / "afrisenti_normalized.parquet" # output 1: every tweet with its normalized text; ignored by git
+RETYPED_PATH = WORK / "data" / "kin_test_retyped.csv" # output 2: the retyped Kinyarwanda test set; ignored by git
+CHECK_PATH = WORK / "results" / "prepare_data_check.json" # output 3: a short summary of this run, counts and file hashes only, safe to commit
 
 REPO = "shmuhammad/AfriSenti-twitter-sentiment" # the dataset on the Hugging Face Hub
 LANGS = ["kin", "swa", "tso", "arq", "por", "twi", "pcm", "ary", "amh", "yor", "ibo", "hau"] # kin first, then the order the grid will run
@@ -249,14 +251,14 @@ back_retyped = pd.read_csv(RETYPED_PATH) # read back
 check(back_retyped.shape == out.shape and int(back_retyped["changed"].sum()) == found["changed"], "the retyped file does not read back")
 
 summary = {"script": "scripts/prepare_data.py",
-           "code_commit": (ROOT / ".git" / "HEAD").read_text().strip() if (ROOT / ".git" / "HEAD").exists() else "unknown", # the Job's init container leaves a detached HEAD, which holds the commit id
+           "code_commit": os.environ.get("CODE_COMMIT") or ((ROOT / ".git" / "HEAD").read_text().strip() if (ROOT / ".git" / "HEAD").exists() else "unknown"), # the image records its commit in CODE_COMMIT; a git checkout has it in .git/HEAD
            "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "host": socket.gethostname(), # on Kubernetes the host name is the pod name
            "seconds": round(time.time() - T0, 1), "peak_memory_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), # ru_maxrss is in kilobytes on Linux
            "parquet_commit": SHA, "parquet_branch_today": TODAY, "versions": VERSIONS,
            "checks_passed": {"sizes": len(SIZES), "expected_kin": len(EXPECTED_KIN), "october_audit": int(audit_df.size), "expected_retyped": len(EXPECTED_RETYPED)},
            "rows_per_split": {k: int(v) for k, v in back["split"].value_counts().items()},
-           "outputs": {p.relative_to(ROOT).as_posix(): {"rows": n, "sha256": sha256(p)} for p, n in [(NORM_PATH, len(back)), (RETYPED_PATH, len(back_retyped))]}}
+           "outputs": {p.relative_to(WORK).as_posix(): {"rows": n, "sha256": sha256(p)} for p, n in [(NORM_PATH, len(back)), (RETYPED_PATH, len(back_retyped))]}}
 write_then_rename(CHECK_PATH, lambda p: p.write_text(json.dumps(summary, indent=2) + "\n"))
 for name, info in summary["outputs"].items():
     log(f"saved {name}: {info['rows']} rows, sha256 {info['sha256']}")
-log(f"saved {CHECK_PATH.relative_to(ROOT).as_posix()}; all checks passed in {summary['seconds']} s, peak memory {summary['peak_memory_mb']} MB")
+log(f"saved {CHECK_PATH.relative_to(WORK).as_posix()}; all checks passed in {summary['seconds']} s, peak memory {summary['peak_memory_mb']} MB")

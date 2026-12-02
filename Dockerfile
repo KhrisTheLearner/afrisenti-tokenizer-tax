@@ -14,5 +14,10 @@ RUN pip install --no-cache-dir --root-user-action=ignore -c requirements.txt -r 
 # Then the code
 COPY . .
 
+# The commit this image was built from, given by the pipeline (--build-arg), so every run can record which code it ran.
+# Placed after the code, so a new commit never rebuilds the package layer.
+ARG CODE_COMMIT=unknown
+ENV CODE_COMMIT=$CODE_COMMIT
+
 # What a container runs when the Job gives no command of its own
 CMD ["python", "scripts/prepare_data.py"]
