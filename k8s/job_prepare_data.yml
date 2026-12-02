@@ -1,8 +1,10 @@
 # k8s/job_prepare_data.yml: runs scripts/prepare_data.py once, as a CPU Job in the class namespace.
-# Step 1, init container fetch-code: puts this repository on cmmnh-pv at /data/afrisenti-tokenizer-tax and checks out one pinned commit.
-# Step 2, container prepare-data: installs four packages at the versions in requirements.txt and runs the script from that folder.
-# The outputs stay on the PVC inside that folder (data/afrisenti_normalized.parquet, data/kin_test_retyped.csv, results/prepare_data_check.json),
-# where the grid Jobs will read them later, so nothing is copied back.
+# The image holds the code, the reference CSVs and the packages, so there is no git clone and no pip install at run time.
+# The image tag is the short SHA of the commit it was built from; the image also records the full commit in CODE_COMMIT,
+# which the script writes into results/prepare_data_check.json.
+# The PVC is mounted at /data, a path that is empty in the image, so none of the image's files are hidden.
+# Outputs go to TOKTAX_WORK_DIR on the PVC (data/afrisenti_normalized.parquet, data/kin_test_retyped.csv,
+# results/prepare_data_check.json), where the grid Jobs will read them.
 # Run:    kubectl apply -f k8s/job_prepare_data.yml
 # Watch:  kubectl get job prepare-data-cmmnh   then   kubectl logs -f job/prepare-data-cmmnh
 # Clean:  kubectl delete job prepare-data-cmmnh   (the PVC and the files on it stay)
@@ -22,48 +24,15 @@ spec:
         app: tokenizer-tax
     spec:
       restartPolicy: Never
-      initContainers:
-        - name: fetch-code
-          image: alpine/git:v2.52.0
-          command: ["sh", "-c"]
-          args:
-            - |
-              set -eu
-              cd /data
-              [ -d afrisenti-tokenizer-tax/.git ] || git clone --quiet https://github.com/KhrisTheLearner/afrisenti-tokenizer-tax.git
-              cd afrisenti-tokenizer-tax
-              git config --global --add safe.directory "$PWD"
-              git fetch --quiet origin
-              git checkout --quiet --detach "$CODE_COMMIT"
-              git log -1 --format="code at %H: %s"
-          env:
-            - name: CODE_COMMIT
-              value: "d8001385b72fb055883a9ef508003325feb11158"   # the commit that adds scripts/prepare_data.py, filled in after the push
-          resources:
-            requests:
-              cpu: 250m
-              memory: 256Mi
-            limits:
-              cpu: 300m
-              memory: 300Mi
-          volumeMounts:
-            - name: data
-              mountPath: /data
       containers:
         - name: prepare-data
-          image: python:3.12.9-slim     # the Python version the notebooks recorded in October
-          workingDir: /data/afrisenti-tokenizer-tax
-          command: ["bash", "-c"]
-          args:
-            - |
-              set -euo pipefail
-              pip install --quiet --no-cache-dir --root-user-action=ignore -c requirements.txt pandas pyarrow datasets huggingface_hub
-              python scripts/prepare_data.py
+          image: gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax:d2594729   # built by the pipeline from commit d2594729
+          command: ["python", "scripts/prepare_data.py"]   # run from /app, the image's working directory
           env:
+            - name: TOKTAX_WORK_DIR
+              value: /data/tokenizer-tax-work   # outputs on the PVC; a fresh folder, so everything in it comes from this image
             - name: HF_HOME
-              value: /data/hf_cache     # the Hugging Face cache on the PVC, so the dataset downloads only once
-            - name: PYTHONUNBUFFERED
-              value: "1"                # print every line at once, so kubectl logs is live
+              value: /data/hf_cache             # the Hugging Face cache on the PVC, so the dataset downloads only once
           resources:
             requests:
               cpu: "1"

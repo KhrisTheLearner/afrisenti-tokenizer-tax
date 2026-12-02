@@ -1,0 +1,80 @@
+Name:             prepare-data-cmmnh-gj2d2
+Namespace:        gp-engine-mizzou-dsa-cloud
+Priority:         0
+Service Account:  default
+Node:             patternlab.calit2.optiputer.net/67.58.51.140
+Start Time:       Wed, 02 Dec 2026 15:23:32 +0000
+Labels:           app=tokenizer-tax
+                  batch.kubernetes.io/controller-uid=14fa09c7-dc96-4900-8040-66eb561116fc
+                  batch.kubernetes.io/job-name=prepare-data-cmmnh
+                  controller-uid=14fa09c7-dc96-4900-8040-66eb561116fc
+                  job-name=prepare-data-cmmnh
+Annotations:      cni.projectcalico.org/containerID: 65d88bdfc47ee929dd83a40ab9c59d3483c5054b8de36caa34930d5a90ed1fce
+                  cni.projectcalico.org/podIP: 
+                  cni.projectcalico.org/podIPs: 
+                  kubernetes.io/limit-ranger:
+                    LimitRanger plugin set: ephemeral-storage request for container prepare-data; ephemeral-storage limit for container prepare-data
+                  nrp.ai/username: http://cilogon.org/serverE/users/501216
+Status:           Succeeded
+IP:               10.244.101.54
+IPs:
+  IP:           10.244.101.54
+  IP:           fdf0:17b3:c3ec:1f79:10:0:5:991e
+Controlled By:  Job/prepare-data-cmmnh
+Containers:
+  prepare-data:
+    Container ID:  containerd://c529e7b927885d1ab14589ee34379a7453c75e57bf2ac58602bc6c1ae8c7f1de
+    Image:         gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax:d2594729
+    Image ID:      gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax@sha256:9d082e2d949ae2df447c553f31c2d22ef1d67da436032443de19d0cc678c1fb3
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      python
+      scripts/prepare_data.py
+    State:          Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Wed, 02 Dec 2026 15:25:50 +0000
+      Finished:     Wed, 02 Dec 2026 15:26:09 +0000
+    Ready:          False
+    Restart Count:  0
+    Limits:
+      cpu:                1200m
+      ephemeral-storage:  50Gi
+      memory:             1200Mi
+    Requests:
+      cpu:                1
+      ephemeral-storage:  0
+      memory:             1Gi
+    Environment:
+      TOKTAX_WORK_DIR:         /data/tokenizer-tax-work
+      HF_HOME:                 /data/hf_cache
+      NVIDIA_VISIBLE_DEVICES:  void
+    Mounts:
+      /data from data (rw)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   False 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  data:
+    Type:        PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
+    ClaimName:   cmmnh-pv
+    ReadOnly:    false
+QoS Class:       Burstable
+Node-Selectors:  <none>
+Tolerations:     node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                 node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+                 nvidia.com/gpu:PreferNoSchedule op=Exists
+Events:
+  Type    Reason                  Age    From                     Message
+  ----    ------                  ----   ----                     -------
+  Normal  Scheduled               4m12s  default-scheduler        Successfully assigned gp-engine-mizzou-dsa-cloud/prepare-data-cmmnh-gj2d2 to patternlab.calit2.optiputer.net
+  Normal  SuccessfulAttachVolume  4m11s  attachdetach-controller  AttachVolume.Attach succeeded for volume "pvc-1c821ff4-ae4f-442e-881b-d19d64d83737"
+  Normal  Pulling                 4m5s   kubelet                  spec.containers{prepare-data}: Pulling image "gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax:d2594729"
+  Normal  Pulled                  114s   kubelet                  spec.containers{prepare-data}: Successfully pulled image "gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax:d2594729" in 2m10.581s (2m10.581s including waiting). Image size: 3253104237 bytes.
+  Normal  Created                 114s   kubelet                  spec.containers{prepare-data}: Created container: prepare-data
+  Normal  Started                 114s   kubelet                  spec.containers{prepare-data}: Started container prepare-data
