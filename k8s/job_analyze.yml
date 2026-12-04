@@ -1,0 +1,66 @@
+# k8s/job_analyze.yml: the analysis of the Nautilus grid, on CPU, after all GPU batches have finished.
+# Runs scripts/analyze_grid.py: checks the ported notebook code against October's own tables first, then merges the 96 runs,
+# audits their provenance, compares them with October prediction by prediction, redoes the Spearman tests with XLM-R,
+# and writes the tables, summary.json and two figures to results/analysis/ on the PVC.
+# The tokenizer check loads the cached tokenizers at the pinned revisions with the network off (HF_HUB_OFFLINE=1).
+# Sized from a test run on October's files: 29 s and an 891 MiB peak, plus room for the two tokenizers.
+# Run:    kubectl apply -f k8s/job_analyze.yml
+# Watch:  kubectl get pods -l job-name=analyze-cmmnh -o wide -w   then   kubectl logs job/analyze-cmmnh
+# Clean:  kubectl delete job analyze-cmmnh   (the outputs on the PVC stay; k8s/pod_copy_results.yml copies them into evidence/)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: analyze-cmmnh
+  namespace: gp-engine-mizzou-dsa-cloud
+  labels:
+    app: tokenizer-tax
+spec:
+  backoffLimit: 2
+  podFailurePolicy:
+    rules:
+      - action: FailJob            # exit code 1: a check failed (port, completeness, recount); read the log
+        onExitCodes:
+          containerName: analyze
+          operator: In
+          values: [1]
+      - action: Ignore             # the cluster took the pod away: start a new one
+        onPodConditions:
+          - type: DisruptionTarget
+  activeDeadlineSeconds: 1800
+  template:
+    metadata:
+      labels:
+        app: tokenizer-tax
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: analyze
+          image: gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax:8a2488e4   # built from commit 8a2488e4
+          command: ["python", "scripts/analyze_grid.py"]
+          env:
+            - name: TOKTAX_WORK_DIR
+              value: /data/tokenizer-tax-work
+            - name: HF_HOME
+              value: /data/hf_cache
+            - name: HF_HUB_OFFLINE
+              value: "1"
+            - name: OMP_NUM_THREADS
+              value: "1"
+            - name: MKL_NUM_THREADS
+              value: "1"
+            - name: OPENBLAS_NUM_THREADS
+              value: "1"
+          resources:
+            requests:
+              cpu: "1"
+              memory: 2Gi
+            limits:
+              cpu: 1200m
+              memory: 2400Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: cmmnh-pv
