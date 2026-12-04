@@ -1,0 +1,124 @@
+Name:             prefetch-models-cmmnh-h6wrt
+Namespace:        gp-engine-mizzou-dsa-cloud
+Priority:         0
+Service Account:  default
+Node:             ucm-fiona01.ucmerced.edu/169.236.28.14
+Start Time:       Fri, 04 Dec 2026 13:28:59 +0000
+Labels:           app=tokenizer-tax
+                  batch.kubernetes.io/controller-uid=bb9008cc-2b93-43f2-9990-de8cbb72d56c
+                  batch.kubernetes.io/job-name=prefetch-models-cmmnh
+                  controller-uid=bb9008cc-2b93-43f2-9990-de8cbb72d56c
+                  job-name=prefetch-models-cmmnh
+Annotations:      cni.projectcalico.org/containerID: 933e3f0c04d1d435daa24d1aaa2b95e6666c4e5ec93e1518e271e904278cd2a7
+                  cni.projectcalico.org/podIP: 
+                  cni.projectcalico.org/podIPs: 
+                  kubernetes.io/limit-ranger:
+                    LimitRanger plugin set: ephemeral-storage request for container prefetch; ephemeral-storage limit for container prefetch
+                  nrp.ai/username: http://cilogon.org/serverE/users/501216
+Status:           Succeeded
+IP:               10.244.72.244
+IPs:
+  IP:           10.244.72.244
+Controlled By:  Job/prefetch-models-cmmnh
+Containers:
+  prefetch:
+    Container ID:  containerd://6529cef887b9837c335b11df1e1ce943eccd49693830e7426819f083c6d27a43
+    Image:         gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax:1047a1f5
+    Image ID:      gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax@sha256:f6e592748a68d0fcfdeb009259ccefe50d670e9fedc51ea1ff336f5724ff62e5
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      bash
+      -c
+    Args:
+      set -euo pipefail
+      echo "image built from commit $CODE_COMMIT"
+      python - <<'EOF'
+      import json, time
+      from pathlib import Path
+      import pandas as pd
+      from huggingface_hub import HfApi
+      from transformers import AutoTokenizer, AutoModelForSequenceClassification
+      from sentence_transformers import SentenceTransformer
+      fert = pd.read_csv("/app/data/afrisenti_fertility.csv")  # October's tokenizer commits, in the image
+      pins = {"Davlan/afro-xlmr-base": fert["afroxlmr_commit"].iloc[0],
+              "sentence-transformers/LaBSE": fert["labse_commit"].iloc[0],
+              "FacebookAI/xlm-roberta-base": HfApi().model_info("FacebookAI/xlm-roberta-base").sha}  # pinned today
+      for repo, rev in pins.items():
+          t0 = time.time()
+          if repo.endswith("LaBSE"):
+              SentenceTransformer(repo, revision=rev, device="cpu")
+          else:
+              AutoTokenizer.from_pretrained(repo, revision=rev)
+              AutoModelForSequenceClassification.from_pretrained(repo, revision=rev, num_labels=3)
+          print(f"cached {repo} at {rev} in {time.time() - t0:.0f} s", flush=True)
+      out = Path("/data/tokenizer-tax-work/results/model_pins.json")
+      out.parent.mkdir(parents=True, exist_ok=True)
+      out.write_text(json.dumps(pins, indent=2) + "\n")
+      print("PINS " + json.dumps(pins), flush=True)
+      EOF
+      HF_HUB_OFFLINE=1 python - <<'EOF'
+      import json
+      from transformers import AutoTokenizer, AutoModelForSequenceClassification
+      from sentence_transformers import SentenceTransformer
+      pins = json.load(open("/data/tokenizer-tax-work/results/model_pins.json"))
+      for repo, rev in pins.items():
+          if repo.endswith("LaBSE"):
+              SentenceTransformer(repo, revision=rev, device="cpu")
+          else:
+              AutoTokenizer.from_pretrained(repo, revision=rev)
+              AutoModelForSequenceClassification.from_pretrained(repo, revision=rev, num_labels=3)
+          print(f"offline load OK: {repo}", flush=True)
+      check = json.load(open("/data/tokenizer-tax-work/results/prepare_data_check.json"))
+      print("prepare_data_check.json code_commit: " + check["code_commit"], flush=True)  # the Dec 2 run, from image d2594729
+      EOF
+      du -sh /data/hf_cache
+      echo "PREFETCH DONE"
+      
+    State:          Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Fri, 04 Dec 2026 13:33:04 +0000
+      Finished:     Fri, 04 Dec 2026 13:34:24 +0000
+    Ready:          False
+    Restart Count:  0
+    Limits:
+      cpu:                1200m
+      ephemeral-storage:  50Gi
+      memory:             7Gi
+    Requests:
+      cpu:                1
+      ephemeral-storage:  0
+      memory:             6Gi
+    Environment:
+      HF_HOME:                 /data/hf_cache
+      TRANSFORMERS_VERBOSITY:  error
+      NVIDIA_VISIBLE_DEVICES:  void
+    Mounts:
+      /data from data (rw)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   False 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  data:
+    Type:        PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
+    ClaimName:   cmmnh-pv
+    ReadOnly:    false
+QoS Class:       Burstable
+Node-Selectors:  <none>
+Tolerations:     node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                 node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+                 nvidia.com/gpu:PreferNoSchedule op=Exists
+Events:
+  Type    Reason                  Age    From                     Message
+  ----    ------                  ----   ----                     -------
+  Normal  Scheduled               7m30s  default-scheduler        Successfully assigned gp-engine-mizzou-dsa-cloud/prefetch-models-cmmnh-h6wrt to ucm-fiona01.ucmerced.edu
+  Normal  SuccessfulAttachVolume  7m30s  attachdetach-controller  AttachVolume.Attach succeeded for volume "pvc-1c821ff4-ae4f-442e-881b-d19d64d83737"
+  Normal  Pulling                 7m27s  kubelet                  spec.containers{prefetch}: Pulling image "gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax:1047a1f5"
+  Normal  Pulled                  3m26s  kubelet                  spec.containers{prefetch}: Successfully pulled image "gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax:1047a1f5" in 4m1.389s (4m1.389s including waiting). Image size: 3253105192 bytes.
+  Normal  Created                 3m26s  kubelet                  spec.containers{prefetch}: Created container: prefetch
+  Normal  Started                 3m25s  kubelet                  spec.containers{prefetch}: Started container prefetch

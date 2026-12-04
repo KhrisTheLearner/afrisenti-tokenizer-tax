@@ -1,0 +1,89 @@
+# k8s/job_grid_kin.yml: the one-language test on GPU. Kinyarwanda, all four pipelines (TF-IDF, LaBSE, AfroXLMR, XLM-R base),
+# seeds 42, 43 and 44, so run_grid.py's kin check can compare TF-IDF, LaBSE and the AfroXLMR mean with October (e501).
+# Its times and peak memory size the batch Jobs and give the estimate for the full grid.
+# The models come from the cache that k8s/job_prefetch_models.yml filled; HF_HUB_OFFLINE=1 keeps them at the pinned revisions.
+# Fault tolerance: up to 2 retries when the cluster takes the pod away (eviction, node failure), none when the script itself
+# fails with exit code 1 (a failed kin check, a size mismatch, a missing pin): that failure would only repeat.
+# The script is resumable, so a retried pod skips every run that already has its results.
+# Run:    kubectl apply -f k8s/job_grid_kin.yml
+# Watch:  kubectl get pods -l job-name=grid-kin-cmmnh -o wide -w   then   kubectl logs -f job/grid-kin-cmmnh
+# Clean:  kubectl delete job grid-kin-cmmnh   (the results on the PVC stay)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: grid-kin-cmmnh
+  namespace: gp-engine-mizzou-dsa-cloud
+  labels:
+    app: tokenizer-tax
+spec:
+  backoffLimit: 2
+  podFailurePolicy:
+    rules:
+      - action: FailJob            # exit code 1 is the script's own "something is wrong": stop, read the log
+        onExitCodes:
+          containerName: grid
+          operator: In
+          values: [1]
+      - action: Ignore             # the cluster took the pod away: start a new one, not counted as a failure
+        onPodConditions:
+          - type: DisruptionTarget
+  activeDeadlineSeconds: 7200      # two hours at most; October's kin runs took a few minutes of training
+  template:
+    metadata:
+      labels:
+        app: tokenizer-tax
+    spec:
+      restartPolicy: Never         # required by podFailurePolicy, and keeps a failed pod for describe and logs
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: nvidia.com/gpu.product
+                    operator: In
+                    values:        # the list of the GPU check (Dec 2): Ampere or newer, 16 to 48 GB, no A100/H100/H200
+                      - NVIDIA-A10
+                      - NVIDIA-GeForce-RTX-3090
+                      - NVIDIA-GeForce-RTX-4090
+                      - NVIDIA-L4
+                      - NVIDIA-L40
+                      - NVIDIA-L40S
+                      - NVIDIA-A40
+                      - NVIDIA-RTX-A4000
+                      - NVIDIA-RTX-A5000
+                      - NVIDIA-RTX-A6000
+                      - NVIDIA-RTX-4000-Ada-Generation
+                      - NVIDIA-RTX-5000-Ada-Generation
+      containers:
+        - name: grid
+          image: gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax:1047a1f5   # built from commit 1047a1f5
+          command: ["python", "scripts/run_grid.py", "kin", "--pipelines", "tfidf", "labse", "afroxlmr", "xlmr"]
+          env:
+            - name: TOKTAX_WORK_DIR
+              value: /data/tokenizer-tax-work   # the data from prepare-data, and every output of the grid
+            - name: HF_HOME
+              value: /data/hf_cache             # filled by the prefetch Job
+            - name: HF_HUB_OFFLINE
+              value: "1"                        # no network: only the cached, pinned revisions can load
+            - name: XLMR_COMMIT
+              value: e73636d4f797dec63c3081bb6ed5c7b0bb3f2089   # pinned by the prefetch Job on Dec 4 (results/model_pins.json)
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName      # recorded on every results row
+          resources:
+            requests:
+              cpu: "4"
+              memory: 16Gi                      # the abstract's sizing; this test measures the real peak
+              nvidia.com/gpu: 1
+            limits:
+              cpu: 4800m
+              memory: 19Gi
+              nvidia.com/gpu: 1
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: cmmnh-pv

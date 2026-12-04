@@ -1,0 +1,11 @@
+image built from commit 1047a1f56626da1f34df74ae07684466f58d8e90
+cached Davlan/afro-xlmr-base at 25f27299c247a6b73a767bd82d12444138b19337 in 16 s
+cached sentence-transformers/LaBSE at 836121a0533e5664b21c7aacc5d22951f2b8b25b in 18 s
+cached FacebookAI/xlm-roberta-base at e73636d4f797dec63c3081bb6ed5c7b0bb3f2089 in 12 s
+PINS {"Davlan/afro-xlmr-base": "25f27299c247a6b73a767bd82d12444138b19337", "sentence-transformers/LaBSE": "836121a0533e5664b21c7aacc5d22951f2b8b25b", "FacebookAI/xlm-roberta-base": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089"}
+offline load OK: Davlan/afro-xlmr-base
+offline load OK: sentence-transformers/LaBSE
+offline load OK: FacebookAI/xlm-roberta-base
+prepare_data_check.json code_commit: d25947299321020c912307eba362adff95c81659
+12G	/data/hf_cache
+PREFETCH DONE
