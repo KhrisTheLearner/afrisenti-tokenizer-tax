@@ -1,0 +1,35 @@
+[15:15:00] device cpu; {"python": "3.12.9", "numpy": "2.3.5", "pandas": "3.0.3", "scikit_learn": "1.8.0", "torch": "2.12.1+cu130", "transformers": "4.57.6", "sentence_transformers": "5.6.0", "gpu": "none", "parquet_commit": "676cfb15a6761c643d860dcb53bac976e5db2dfc", "afroxlmr_commit": "25f27299c247a6b73a767bd82d12444138b19337", "labse_commit": "836121a0533e5664b21c7aacc5d22951f2b8b25b", "xlmr_commit": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089", "precision": "fp32", "node": "moff.sdstate.edu", "code_commit": "5a333086c9cfc7eecb36c4968edece82e5b47a84"}
+[15:15:00] === swa: 1806 train, 453 validation, 748 test ===
+[15:15:01] recorded swa tfidf seed 42 validation: {'accuracy': 0.5563, 'macro_f1': 0.4806}
+[15:15:01] recorded swa tfidf seed 42 test: {'accuracy': 0.5628, 'macro_f1': 0.4815, 'train_time_s': 0.7801, 'n_features': 28943, 'device': 'cpu'}
+[15:15:01] === tso: 804 train, 203 validation, 254 test ===
+[15:15:02] recorded tso tfidf seed 42 validation: {'accuracy': 0.5961, 'macro_f1': 0.5386}
+[15:15:02] recorded tso tfidf seed 42 test: {'accuracy': 0.5315, 'macro_f1': 0.4857, 'train_time_s': 0.1883, 'n_features': 9284, 'device': 'cpu'}
+[15:15:02] === arq: 1649 train, 414 validation, 958 test ===
+[15:15:03] recorded arq tfidf seed 42 validation: {'accuracy': 0.6304, 'macro_f1': 0.5931}
+[15:15:03] recorded arq tfidf seed 42 test: {'accuracy': 0.5678, 'macro_f1': 0.5268, 'train_time_s': 0.5351, 'n_features': 21700, 'device': 'cpu'}
+[15:15:03] === por: 3030 train, 767 validation, 3662 test ===
+[15:15:06] recorded por tfidf seed 42 validation: {'accuracy': 0.6232, 'macro_f1': 0.6038}
+[15:15:06] recorded por tfidf seed 42 test: {'accuracy': 0.6174, 'macro_f1': 0.5445, 'train_time_s': 1.382, 'n_features': 40350, 'device': 'cpu'}
+[15:15:06] === twi: 3212 train, 388 validation, 949 test ===
+[15:15:07] recorded twi tfidf seed 42 validation: {'accuracy': 0.6443, 'macro_f1': 0.5818}
+[15:15:07] recorded twi tfidf seed 42 test: {'accuracy': 0.6259, 'macro_f1': 0.5556, 'train_time_s': 0.8901, 'n_features': 29100, 'device': 'cpu'}
+[15:15:07] === pcm: 3875 train, 1281 validation, 4154 test ===
+[15:15:10] recorded pcm tfidf seed 42 validation: {'accuracy': 0.6698, 'macro_f1': 0.428}
+[15:15:10] recorded pcm tfidf seed 42 test: {'accuracy': 0.6567, 'macro_f1': 0.4444, 'train_time_s': 1.4843, 'n_features': 43260, 'device': 'cpu'}
+[15:15:10] === ary: 5581 train, 494 validation, 2961 test ===
+[15:15:15] recorded ary tfidf seed 42 validation: {'accuracy': 0.7308, 'macro_f1': 0.7261}
+[15:15:15] recorded ary tfidf seed 42 test: {'accuracy': 0.5903, 'macro_f1': 0.5772, 'train_time_s': 3.7642, 'n_features': 81109, 'device': 'cpu'}
+[15:15:15] === amh: 5984 train, 1497 validation, 1999 test ===
+[15:15:19] recorded amh tfidf seed 42 validation: {'accuracy': 0.5564, 'macro_f1': 0.5344}
+[15:15:19] recorded amh tfidf seed 42 test: {'accuracy': 0.5018, 'macro_f1': 0.4692, 'train_time_s': 3.2412, 'n_features': 100864, 'device': 'cpu'}
+[15:15:20] === yor: 8285 train, 2090 validation, 4515 test ===
+[15:15:27] recorded yor tfidf seed 42 validation: {'accuracy': 0.7488, 'macro_f1': 0.734}
+[15:15:27] recorded yor tfidf seed 42 test: {'accuracy': 0.746, 'macro_f1': 0.7333, 'train_time_s': 6.2478, 'n_features': 114241, 'device': 'cpu'}
+[15:15:28] === ibo: 10154 train, 1841 validation, 3682 test ===
+[15:15:33] recorded ibo tfidf seed 42 validation: {'accuracy': 0.8023, 'macro_f1': 0.8}
+[15:15:33] recorded ibo tfidf seed 42 test: {'accuracy': 0.8058, 'macro_f1': 0.8012, 'train_time_s': 4.1968, 'n_features': 68841, 'device': 'cpu'}
+[15:15:33] === hau: 13957 train, 2677 validation, 5303 test ===
+[15:15:43] recorded hau tfidf seed 42 validation: {'accuracy': 0.7811, 'macro_f1': 0.7825}
+[15:15:43] recorded hau tfidf seed 42 test: {'accuracy': 0.7513, 'macro_f1': 0.7478, 'train_time_s': 8.5082, 'n_features': 83366, 'device': 'cpu'}
+[15:15:43] done; peak host memory 1074 MiB, threads torch 2, OMP_NUM_THREADS 2
