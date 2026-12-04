@@ -1,0 +1,22 @@
+[15:47:08] device cuda; {"python": "3.12.9", "numpy": "2.3.5", "pandas": "3.0.3", "scikit_learn": "1.8.0", "torch": "2.12.1+cu130", "transformers": "4.57.6", "sentence_transformers": "5.6.0", "gpu": "NVIDIA A10", "parquet_commit": "676cfb15a6761c643d860dcb53bac976e5db2dfc", "afroxlmr_commit": "25f27299c247a6b73a767bd82d12444138b19337", "labse_commit": "836121a0533e5664b21c7aacc5d22951f2b8b25b", "xlmr_commit": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089", "precision": "bf16", "node": "hcc-nrp-shor-c5821.unl.edu", "code_commit": "5a333086c9cfc7eecb36c4968edece82e5b47a84"}
+[15:47:08] === hau: 13957 train, 2677 validation, 5303 test ===
+[15:47:08] hau labse: already done, skipped
+[15:52:35] hau afroxlmr seed 42: trained in 145 s, peak 4.93 GiB; train loss by epoch 0.7232, 0.5426, 0.4640; validation macro F1 by epoch 0.7517, 0.7753, 0.7907; best epoch 3
+[15:52:37] recorded hau afroxlmr seed 42 validation: {'accuracy': 0.7908, 'macro_f1': 0.7907, 'best_epoch': 3}
+[15:52:37] recorded hau afroxlmr seed 42 test: {'accuracy': 0.7539, 'macro_f1': 0.7527, 'train_time_s': 144.5633, 'peak_gpu_gib': 4.9267, 'best_epoch': 3, 'device': 'cuda'}
+[15:54:57] hau afroxlmr seed 43: trained in 137 s, peak 4.89 GiB; train loss by epoch 0.7296, 0.5356, 0.4593; validation macro F1 by epoch 0.7682, 0.7745, 0.7859; best epoch 3
+[15:54:59] recorded hau afroxlmr seed 43 validation: {'accuracy': 0.786, 'macro_f1': 0.7859, 'best_epoch': 3}
+[15:55:00] recorded hau afroxlmr seed 43 test: {'accuracy': 0.7669, 'macro_f1': 0.7669, 'train_time_s': 137.3196, 'peak_gpu_gib': 4.8909, 'best_epoch': 3, 'device': 'cuda'}
+[15:57:17] hau afroxlmr seed 44: trained in 136 s, peak 4.89 GiB; train loss by epoch 0.7096, 0.5337, 0.4595; validation macro F1 by epoch 0.7485, 0.7787, 0.7852; best epoch 3
+[15:57:20] recorded hau afroxlmr seed 44 validation: {'accuracy': 0.7856, 'macro_f1': 0.7852, 'best_epoch': 3}
+[15:57:20] recorded hau afroxlmr seed 44 test: {'accuracy': 0.762, 'macro_f1': 0.7606, 'train_time_s': 135.5652, 'peak_gpu_gib': 4.8922, 'best_epoch': 3, 'device': 'cuda'}
+[16:01:39] hau xlmr seed 42: trained in 141 s, peak 4.92 GiB; train loss by epoch 0.8441, 0.6927, 0.6114; validation macro F1 by epoch 0.6618, 0.7124, 0.7297; best epoch 3
+[16:01:42] recorded hau xlmr seed 42 validation: {'accuracy': 0.7288, 'macro_f1': 0.7297, 'best_epoch': 3}
+[16:01:42] recorded hau xlmr seed 42 test: {'accuracy': 0.683, 'macro_f1': 0.6802, 'train_time_s': 141.184, 'peak_gpu_gib': 4.9216, 'best_epoch': 3, 'device': 'cuda'}
+[16:03:59] hau xlmr seed 43: trained in 135 s, peak 4.89 GiB; train loss by epoch 0.8344, 0.6934, 0.6035; validation macro F1 by epoch 0.6788, 0.6696, 0.7219; best epoch 3
+[16:04:02] recorded hau xlmr seed 43 validation: {'accuracy': 0.7206, 'macro_f1': 0.7219, 'best_epoch': 3}
+[16:04:02] recorded hau xlmr seed 43 test: {'accuracy': 0.6906, 'macro_f1': 0.6901, 'train_time_s': 135.0449, 'peak_gpu_gib': 4.8909, 'best_epoch': 3, 'device': 'cuda'}
+[16:06:21] hau xlmr seed 44: trained in 137 s, peak 4.89 GiB; train loss by epoch 0.8243, 0.6665, 0.5791; validation macro F1 by epoch 0.6919, 0.7370, 0.7428; best epoch 3
+[16:06:24] recorded hau xlmr seed 44 validation: {'accuracy': 0.7422, 'macro_f1': 0.7428, 'best_epoch': 3}
+[16:06:24] recorded hau xlmr seed 44 test: {'accuracy': 0.6996, 'macro_f1': 0.6995, 'train_time_s': 136.7691, 'peak_gpu_gib': 4.8922, 'best_epoch': 3, 'device': 'cuda'}
+[16:06:25] done; peak host memory 3383 MiB, threads torch 2, OMP_NUM_THREADS 2
