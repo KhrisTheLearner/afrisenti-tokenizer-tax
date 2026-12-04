@@ -5,7 +5,7 @@
 # Usage, from the repository folder: python scripts/run_grid.py kin swa tso arq por twi pcm ary amh yor ibo hau
 # On Nautilus, TOKTAX_WORK_DIR points the generated data and every output to a folder on the PVC (default: the repository folder),
 # and XLMR_COMMIT pins the XLM-R base revision (required for --pipelines xlmr).
-import argparse, gc, json, os, platform, shutil, sys, time
+import argparse, gc, json, os, platform, resource, shutil, sys, time
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -106,8 +106,12 @@ def load_grid(lang, pipeline):
     p = grid_path(lang, pipeline)
     return pd.read_csv(p) if p.exists() else pd.DataFrame(columns=["lang", "pipeline", "seed", "split"])
 
+def host_peak_mib():
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 # the process's peak memory so far; ru_maxrss is in kilobytes on Linux
+
 def record(lang, pipeline, seed, split, **metrics):
-    row = {"lang": lang, "pipeline": pipeline, "seed": seed, "split": split, **metrics, **ENV, "recorded_at": pd.Timestamp.now().isoformat(timespec="seconds")}
+    row = {"lang": lang, "pipeline": pipeline, "seed": seed, "split": split, **metrics, **ENV,
+           "host_peak_mib": round(host_peak_mib()), "recorded_at": pd.Timestamp.now().isoformat(timespec="seconds")} # host peak: to size the Jobs' memory requests
     old = load_grid(lang, pipeline)
     same = (old["lang"] == lang) & (old["pipeline"] == pipeline) & (old["seed"] == seed) & (old["split"] == split)
     path = grid_path(lang, pipeline); tmp = path.with_name(path.name + ".partial")
@@ -327,4 +331,4 @@ for lang in args.langs:
         complete, passed = check_kin()
         if complete and not passed and not args.no_strict_kin:
             log("kin does not reproduce e501, so the grid stops here; see the rows above"); sys.exit(1) # exit code 1: the Job fails at once, no retry
-log("done")
+log(f"done; peak host memory {host_peak_mib():.0f} MiB, threads torch {torch.get_num_threads()}, OMP_NUM_THREADS {os.environ.get('OMP_NUM_THREADS', 'unset')}")
