@@ -1,0 +1,89 @@
+port check: Cells 2.2 and 2.3 recomputed from October's files match results/table_results.csv and results/correlations.csv (largest differences 1.0e-16 and 1.1e-16)
+merged 48 result files from results/grid/: 192 rows
+all 96 runs have their validation row, test row and prediction file; every test score recounts from the predictions
+saved results/analysis/grid_nautilus.csv: 192 rows, 36 columns
+provenance: parquet_commit OK, afroxlmr_commit OK, labse_commit OK, xlmr_commit OK, gpu_pipelines_on_cuda_bf16 OK, tfidf_on_cpu OK
+provenance: image commits {'1047a1f56626da1f34df74ae07684466f58d8e90': 8, '5a333086c9cfc7eecb36c4968edece82e5b47a84': 88}; GPUs {'NVIDIA A10': 56, 'NVIDIA GeForce RTX 3090': 28}; tokenizer identity {'same_vocab': True, 'vocab_size': 250002, 'same_ids_on_test_tweets': True, 'tweets_checked': 2000}
+provenance: the hau LaBSE row was written on gpu-14.nrp.mghpcc.org at 2026-12-04T15:40:58
+saved results/analysis/table_runs_nautilus.csv: 96 rows, 13 columns
+saved results/analysis/table_results_nautilus.csv: 12 rows, 42 columns
+Nautilus test macro F1, and differences in points with 95 percent paired bootstrap intervals:
+lang TF-IDF  LaBSE   AfroXLMR (sd)      XLM-R (sd)    AfroXLMR - TF-IDF     XLM-R - AfroXLMR
+ kin 0.6006 0.6484 0.6674 (0.0029) 0.5090 (0.0113)    +6.7 [+3.9, +9.6] -15.8 [-18.5, -12.9]
+ swa 0.4815 0.5254 0.4228 (0.0327) 0.2834 (0.0608)   -5.9 [-10.5, -1.9] -13.9 [-17.6, -10.5]
+ tso 0.4857 0.4156 0.2762 (0.0123) 0.2819 (0.0625) -20.9 [-27.7, -14.0]    +0.6 [-2.9, +3.7]
+ arq 0.5268 0.5678 0.5275 (0.0296) 0.3783 (0.1392)    +0.1 [-3.8, +3.9] -14.9 [-17.3, -12.3]
+ por 0.5445 0.5815 0.5928 (0.0151) 0.6128 (0.0342)    +4.8 [+2.9, +6.5]    +2.0 [+0.8, +3.2]
+ twi 0.5556 0.4770 0.4241 (0.0025) 0.3625 (0.0706)  -13.2 [-16.4, -9.7]    -6.2 [-7.7, -4.5]
+ pcm 0.4444 0.4356 0.4725 (0.0035) 0.4516 (0.0044)    +2.8 [+1.8, +3.8]    -2.1 [-2.8, -1.4]
+ ary 0.5772 0.4798 0.5204 (0.0096) 0.5005 (0.0172)    -5.7 [-7.3, -3.9]    -2.0 [-3.0, -1.0]
+ amh 0.4692 0.5687 0.5450 (0.0070) 0.4842 (0.0246)    +7.6 [+5.5, +9.9]    -6.1 [-7.6, -4.6]
+ yor 0.7333 0.6086 0.6683 (0.0051) 0.5564 (0.0190)    -6.5 [-7.8, -5.2] -11.2 [-12.4, -10.0]
+ ibo 0.8012 0.6078 0.7289 (0.0016) 0.7048 (0.0048)    -7.2 [-8.5, -6.0]    -2.4 [-3.4, -1.4]
+ hau 0.7478 0.6019 0.7600 (0.0071) 0.6899 (0.0097)    +1.2 [+0.0, +2.3]    -7.0 [-8.0, -6.0]
+gain_labse: interval above zero in 4 languages, below zero in 5, covering zero in 3
+gain_afroxlmr: interval above zero in 5 languages, below zero in 6, covering zero in 1
+gain_step2: interval above zero in 5 languages, below zero in 5, covering zero in 2
+gain_xlmr: interval above zero in 1 languages, below zero in 9, covering zero in 2
+xlmr_vs_afroxlmr: interval above zero in 1 languages, below zero in 10, covering zero in 1
+saved results/analysis/reproduction_runs.csv: 60 rows, 10 columns
+saved results/analysis/reproduction_summary.csv: 36 rows, 10 columns
+reproduction tfidf: identical scores in 12 of 12 languages; same prediction on 100.0 percent of test tweets on average (lowest 100.0); mean difference +0.0000, mean absolute 0.0000
+reproduction labse: identical scores in 9 of 12 languages; same prediction on 99.8 percent of test tweets on average (lowest 99.2); mean difference +0.0000, mean absolute 0.0006
+reproduction afroxlmr: identical scores in 0 of 12 languages; same prediction on 88.5 percent of test tweets on average (lowest 82.7); mean difference -0.0023, mean absolute 0.0125
+reproduction afroxlmr, difference against October's seed spread: kin +0.0061 (+0.6 sd), swa -0.0433 (-1.2 sd), tso -0.0311 (-1.0 sd), arq -0.0041 (-0.1 sd), por +0.0026 (+0.2 sd), twi -0.0062 (-0.5 sd), pcm +0.0085 (+1.0 sd), ary +0.0067 (+0.3 sd), amh +0.0292 (+1.5 sd), yor +0.0031 (+0.7 sd), ibo -0.0042 (-1.1 sd), hau +0.0050 (+1.4 sd)
+saved results/analysis/correlations_nautilus.csv: 27 rows, 13 columns
+Spearman tests on the Nautilus results (October's rho in the last column):
+                   kind                     x                     y         z    rho  p_perm  ci_lo  ci_hi  october_rho
+                primary          afroxlmr_tpw         gain_afroxlmr            0.021   0.958 -0.679  0.638        0.000
+            exploratory             labse_tpw            gain_labse            0.133   0.675 -0.603  0.709        0.133
+            exploratory              oov_rate         gain_afroxlmr            0.098   0.761 -0.520  0.658        0.042
+            exploratory              oov_rate            gain_labse            0.476   0.122 -0.164  0.878        0.476
+            exploratory             log_train         gain_afroxlmr            0.189   0.555 -0.500  0.736        0.133
+            exploratory             log_train            gain_labse           -0.531   0.082 -0.932  0.204       -0.531
+            exploratory          afroxlmr_tpw            gain_step2            0.154   0.641 -0.404  0.670        0.112
+            exploratory          afroxlmr_tpw             labse_tpw            0.881   0.000  0.565  0.978        0.881
+            exploratory          afroxlmr_tpw              oov_rate            0.343   0.274 -0.369  0.871        0.343
+                partial          afroxlmr_tpw         gain_afroxlmr log_train -0.025         -0.738  0.674       -0.033
+                partial             labse_tpw            gain_labse log_train  0.252         -0.719  0.788        0.252
+sensitivity_definitions          afroxlmr_tpw afroxlmr_tpw_tweettok            0.965   0.000  0.804  1.000        0.965
+    sensitivity_primary afroxlmr_tpw_tweettok         gain_afroxlmr            0.021   0.955 -0.702  0.651       -0.007
+sensitivity_definitions          afroxlmr_tpw  afroxlmr_tpw_pattern            0.986   0.000  0.891  1.000        0.986
+    sensitivity_primary  afroxlmr_tpw_pattern         gain_afroxlmr            0.035   0.921 -0.715  0.630        0.028
+sensitivity_definitions          afroxlmr_tpw  afroxlmr_tpw_content            1.000   0.000  1.000  1.000        1.000
+    sensitivity_primary  afroxlmr_tpw_content         gain_afroxlmr            0.021   0.958 -0.679  0.638        0.000
+sensitivity_definitions             labse_tpw    labse_tpw_tweettok            0.902   0.000  0.540  1.000        0.902
+    sensitivity_primary    labse_tpw_tweettok            gain_labse            0.357   0.256 -0.305  0.811        0.357
+sensitivity_definitions             labse_tpw     labse_tpw_pattern            0.979   0.000  0.828  1.000        0.979
+    sensitivity_primary     labse_tpw_pattern            gain_labse            0.196   0.535 -0.554  0.749        0.196
+sensitivity_definitions             labse_tpw     labse_tpw_content            1.000   0.000  1.000  1.000        1.000
+    sensitivity_primary     labse_tpw_content            gain_labse            0.133   0.675 -0.603  0.709        0.133
+              extension          afroxlmr_tpw             gain_xlmr           -0.182   0.578 -0.766  0.534             
+              extension             log_train             gain_xlmr            0.434   0.159 -0.272  0.882             
+              extension          afroxlmr_tpw      xlmr_vs_afroxlmr           -0.476   0.119 -0.837  0.193             
+              extension             log_train      xlmr_vs_afroxlmr           -0.035   0.916 -0.671  0.632             
+saved results/analysis/one_class_runs.csv: 4 rows, 5 columns
+runs that predicted a single class on the test set: 4 (swa xlmr seed 42, swa xlmr seed 43, tso xlmr seed 43, arq xlmr seed 44)
+fine-tunes whose best epoch was the last one (3 of 3): {'afroxlmr': 27, 'xlmr': 29} out of 36 each
+saved results/analysis/compute_pipelines.csv: 4 rows, 8 columns
+compute per pipeline (training time in seconds, memory peaks):
+pipeline  runs  nau_train_time_total_s  nau_train_time_mean_s  oct_train_time_total_s  nau_peak_gpu_gib_max  oct_peak_gpu_gib_max  nau_host_peak_mib_max
+   tfidf    12                   111.7                    9.3                    96.1                   NaN                   NaN                 1074.0
+   labse    12                    90.7                    7.6                    89.1                   2.2                   2.3                 4639.0
+afroxlmr    36                  2536.9                   70.5                  6578.2                   4.9                   4.9                 4639.0
+    xlmr    36                  2691.5                   74.8                     NaN                   4.9                   NaN                 4639.0
+saved results/analysis/compute_nodes.csv: 8 rows, 8 columns
+runs per node:
+                                node                     gpu  runs                                   languages  train_time_s  host_peak_mib               first                last
+               gpu-14.nrp.mghpcc.org              NVIDIA A10     1                                         hau            17           3064 2026-12-04T15:40:58 2026-12-04T15:40:58
+        hcc-chase-shor-c4709.unl.edu NVIDIA GeForce RTX 3090    21                                 pcm por twi           896           4639 2026-12-04T20:19:32 2026-12-04T20:44:56
+          hcc-nrp-shor-c5805.unl.edu              NVIDIA A10    21                                 arq swa yor          1460           4373 2026-12-04T16:13:12 2026-12-04T16:54:24
+          hcc-nrp-shor-c5817.unl.edu              NVIDIA A10    14                                     amh ary           881           4578 2026-12-04T20:07:00 2026-12-04T20:27:30
+          hcc-nrp-shor-c5821.unl.edu              NVIDIA A10     6                                         hau           830           3383 2026-12-04T15:52:37 2026-12-04T16:06:24
+          hcc-nrp-shor-c5825.unl.edu              NVIDIA A10    14                                     ibo tso          1004           4376 2026-12-04T16:28:57 2026-12-04T16:52:26
+k8s-chase-ci-07.calit2.optiputer.net NVIDIA GeForce RTX 3090     8                                         kin           311            NaN 2026-12-04T13:47:12 2026-12-04T13:58:03
+                    moff.sdstate.edu                    none    11 amh arq ary hau ibo pcm por swa tso twi yor            31           1074 2026-12-04T15:15:01 2026-12-04T15:15:43
+saved results/analysis/fig_reproduction.pdf and .png
+saved results/analysis/fig_gain_vs_tpw_nautilus.pdf and .png
+saved results/analysis/summary.json
+ANALYSIS DONE

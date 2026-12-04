@@ -1,0 +1,9 @@
+node,gpu,runs,languages,train_time_s,host_peak_mib,first,last
+gpu-14.nrp.mghpcc.org,NVIDIA A10,1,hau,16.886829295079224,3064.0,2026-12-04T15:40:58,2026-12-04T15:40:58
+hcc-chase-shor-c4709.unl.edu,NVIDIA GeForce RTX 3090,21,pcm por twi,896.0419041260022,4639.0,2026-12-04T20:19:32,2026-12-04T20:44:56
+hcc-nrp-shor-c5805.unl.edu,NVIDIA A10,21,arq swa yor,1459.960238299208,4373.0,2026-12-04T16:13:12,2026-12-04T16:54:24
+hcc-nrp-shor-c5817.unl.edu,NVIDIA A10,14,amh ary,881.2709478121607,4578.0,2026-12-04T20:07:00,2026-12-04T20:27:30
+hcc-nrp-shor-c5821.unl.edu,NVIDIA A10,6,hau,830.4461,3383.0,2026-12-04T15:52:37,2026-12-04T16:06:24
+hcc-nrp-shor-c5825.unl.edu,NVIDIA A10,14,ibo tso,1003.9700704590667,4376.0,2026-12-04T16:28:57,2026-12-04T16:52:26
+k8s-chase-ci-07.calit2.optiputer.net,NVIDIA GeForce RTX 3090,8,kin,310.910984822997,,2026-12-04T13:47:12,2026-12-04T13:58:03
+moff.sdstate.edu,none,11,amh arq ary hau ibo pcm por swa tso twi yor,31.21818830491975,1074.0,2026-12-04T15:15:01,2026-12-04T15:15:43

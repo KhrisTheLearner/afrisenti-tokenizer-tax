@@ -1,0 +1,78 @@
+{
+  "runs": 96,
+  "port_check_max_diff": {
+    "table": 9.974659986866641e-17,
+    "correlations": 1.1102230246251565e-16
+  },
+  "provenance_checks": {
+    "parquet_commit": true,
+    "afroxlmr_commit": true,
+    "labse_commit": true,
+    "xlmr_commit": true,
+    "gpu_pipelines_on_cuda_bf16": true,
+    "tfidf_on_cpu": true
+  },
+  "reproduction": {
+    "tfidf": {
+      "identical_languages": 12,
+      "same_prediction_share_mean": 1.0,
+      "mean_diff": 4.625929269271485e-18
+    },
+    "labse": {
+      "identical_languages": 9,
+      "same_prediction_share_mean": 0.9982615603150268,
+      "mean_diff": 1.6217214302537603e-05
+    },
+    "afroxlmr": {
+      "identical_languages": 0,
+      "same_prediction_share_mean": 0.8853300342084319,
+      "mean_diff": -0.002296372401837272
+    }
+  },
+  "primary_rho": {
+    "nautilus": 0.02097902097902098,
+    "ci": [
+      -0.6785779457768509,
+      0.6383763837638377
+    ],
+    "p_perm": 0.9578042195780422,
+    "october": 0.0
+  },
+  "xlmr_primary_rho": {
+    "rho": -0.18181818181818182,
+    "ci": [
+      -0.7664445919044458,
+      0.534062561094819
+    ],
+    "p_perm": 0.5780421957804219
+  },
+  "one_class_runs": [
+    {
+      "lang": "swa",
+      "pipeline": "xlmr",
+      "seed": 42
+    },
+    {
+      "lang": "swa",
+      "pipeline": "xlmr",
+      "seed": 43
+    },
+    {
+      "lang": "tso",
+      "pipeline": "xlmr",
+      "seed": 43
+    },
+    {
+      "lang": "arq",
+      "pipeline": "xlmr",
+      "seed": 44
+    }
+  ],
+  "environment": {
+    "python": "3.12.9",
+    "numpy": "2.3.5",
+    "pandas": "3.0.3",
+    "scipy": "1.16.1",
+    "matplotlib": "3.11.0"
+  }
+}

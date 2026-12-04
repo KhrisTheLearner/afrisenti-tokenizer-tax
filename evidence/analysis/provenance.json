@@ -1,0 +1,62 @@
+{
+  "checks": {
+    "parquet_commit": true,
+    "afroxlmr_commit": true,
+    "labse_commit": true,
+    "xlmr_commit": true,
+    "gpu_pipelines_on_cuda_bf16": true,
+    "tfidf_on_cpu": true
+  },
+  "code_commits": {
+    "1047a1f56626da1f34df74ae07684466f58d8e90": 8,
+    "5a333086c9cfc7eecb36c4968edece82e5b47a84": 88
+  },
+  "gpus": {
+    "NVIDIA A10": 56,
+    "NVIDIA GeForce RTX 3090": 28
+  },
+  "nodes": {
+    "gpu-14.nrp.mghpcc.org": 1,
+    "hcc-chase-shor-c4709.unl.edu": 21,
+    "hcc-nrp-shor-c5805.unl.edu": 21,
+    "hcc-nrp-shor-c5817.unl.edu": 14,
+    "hcc-nrp-shor-c5821.unl.edu": 6,
+    "hcc-nrp-shor-c5825.unl.edu": 14,
+    "k8s-chase-ci-07.calit2.optiputer.net": 8,
+    "moff.sdstate.edu": 11
+  },
+  "versions": {
+    "python": [
+      "3.12.9"
+    ],
+    "numpy": [
+      "2.3.5"
+    ],
+    "pandas": [
+      "3.0.3"
+    ],
+    "scikit_learn": [
+      "1.8.0"
+    ],
+    "torch": [
+      "2.12.1+cu130"
+    ],
+    "transformers": [
+      "4.57.6"
+    ],
+    "sentence_transformers": [
+      "5.6.0"
+    ]
+  },
+  "hau_labse_row": {
+    "node": "gpu-14.nrp.mghpcc.org",
+    "code_commit": "5a333086c9cfc7eecb36c4968edece82e5b47a84",
+    "recorded_at": "2026-12-04T15:40:58"
+  },
+  "tokenizer_identity": {
+    "same_vocab": true,
+    "vocab_size": 250002,
+    "same_ids_on_test_tweets": true,
+    "tweets_checked": 2000
+  }
+}

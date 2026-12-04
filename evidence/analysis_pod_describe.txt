@@ -1,0 +1,83 @@
+Name:             analyze-cmmnh-pgjg4
+Namespace:        gp-engine-mizzou-dsa-cloud
+Priority:         0
+Service Account:  default
+Node:             k8s-100g-dtn-6.ucsc.edu/128.114.109.73
+Start Time:       Fri, 04 Dec 2026 22:25:04 +0000
+Labels:           app=tokenizer-tax
+                  batch.kubernetes.io/controller-uid=f4b16666-0238-45d1-b6e7-16a2ab984d69
+                  batch.kubernetes.io/job-name=analyze-cmmnh
+                  controller-uid=f4b16666-0238-45d1-b6e7-16a2ab984d69
+                  job-name=analyze-cmmnh
+Annotations:      cni.projectcalico.org/containerID: d187e6579cbf7129c9a393a64ac63af5cf89b4dd6bb478585dded17e071f2f2b
+                  cni.projectcalico.org/podIP: 
+                  cni.projectcalico.org/podIPs: 
+                  kubernetes.io/limit-ranger:
+                    LimitRanger plugin set: ephemeral-storage request for container analyze; ephemeral-storage limit for container analyze
+                  nrp.ai/username: http://cilogon.org/serverE/users/501216
+Status:           Succeeded
+IP:               10.244.61.35
+IPs:
+  IP:           10.244.61.35
+Controlled By:  Job/analyze-cmmnh
+Containers:
+  analyze:
+    Container ID:  containerd://fac1f2274b1c41016ef5cd18f9ddc092cbb56c1df62a0f6c02c1367955e3f4f3
+    Image:         gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax:8a2488e4
+    Image ID:      gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax@sha256:a952e560f52407dea17ab6c046a0e19901fad150ac8e5b58c878a803a4ce7ab5
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      python
+      scripts/analyze_grid.py
+    State:          Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Fri, 04 Dec 2026 22:26:30 +0000
+      Finished:     Fri, 04 Dec 2026 22:27:10 +0000
+    Ready:          False
+    Restart Count:  0
+    Limits:
+      cpu:                1200m
+      ephemeral-storage:  50Gi
+      memory:             2400Mi
+    Requests:
+      cpu:                1
+      ephemeral-storage:  0
+      memory:             2Gi
+    Environment:
+      TOKTAX_WORK_DIR:         /data/tokenizer-tax-work
+      HF_HOME:                 /data/hf_cache
+      HF_HUB_OFFLINE:          1
+      OMP_NUM_THREADS:         1
+      MKL_NUM_THREADS:         1
+      OPENBLAS_NUM_THREADS:    1
+      NVIDIA_VISIBLE_DEVICES:  void
+    Mounts:
+      /data from data (rw)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   False 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  data:
+    Type:        PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
+    ClaimName:   cmmnh-pv
+    ReadOnly:    false
+QoS Class:       Burstable
+Node-Selectors:  <none>
+Tolerations:     node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                 node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+                 nvidia.com/gpu:PreferNoSchedule op=Exists
+Events:
+  Type    Reason                  Age    From                     Message
+  ----    ------                  ----   ----                     -------
+  Normal  Scheduled               4m18s  default-scheduler        Successfully assigned gp-engine-mizzou-dsa-cloud/analyze-cmmnh-pgjg4 to k8s-100g-dtn-6.ucsc.edu
+  Normal  SuccessfulAttachVolume  4m18s  attachdetach-controller  AttachVolume.Attach succeeded for volume "pvc-1c821ff4-ae4f-442e-881b-d19d64d83737"
+  Normal  Pulling                 4m11s  kubelet                  spec.containers{analyze}: Pulling image "gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax:8a2488e4"
+  Normal  Pulled                  2m53s  kubelet                  spec.containers{analyze}: Successfully pulled image "gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax:8a2488e4" in 1m17.391s (1m17.391s including waiting). Image size: 3292001190 bytes.
+  Normal  Created                 2m53s  kubelet                  spec.containers{analyze}: Created container: analyze
+  Normal  Started                 2m53s  kubelet                  spec.containers{analyze}: Started container analyze
