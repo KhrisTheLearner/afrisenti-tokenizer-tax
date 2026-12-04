@@ -1,0 +1,85 @@
+Name:             grid-e-cmmnh-kc5hd
+Namespace:        gp-engine-mizzou-dsa-cloud
+Priority:         0
+Service Account:  default
+Node:             hcc-chase-shor-c4709.unl.edu/129.93.244.230
+Start Time:       Fri, 04 Dec 2026 20:14:24 +0000
+Labels:           app=tokenizer-tax
+                  batch.kubernetes.io/controller-uid=ebedae2c-cb20-4d41-8e59-28f09e850beb
+                  batch.kubernetes.io/job-name=grid-e-cmmnh
+                  controller-uid=ebedae2c-cb20-4d41-8e59-28f09e850beb
+                  job-name=grid-e-cmmnh
+Annotations:      cni.projectcalico.org/containerID: c52f4ce94d6789caf1123e4f46c69eb7e014faeaa9db13b631142b87674b26d1
+                  cni.projectcalico.org/podIP: 
+                  cni.projectcalico.org/podIPs: 
+                  kubernetes.io/limit-ranger: LimitRanger plugin set: ephemeral-storage request for container grid; ephemeral-storage limit for container grid
+                  nrp.ai/username: http://cilogon.org/serverE/users/501216
+Status:           Succeeded
+IP:               10.244.164.156
+IPs:
+  IP:           10.244.164.156
+  IP:           fdf0:17b3:c3ec:1f79:10:0:6:4828
+Controlled By:  Job/grid-e-cmmnh
+Containers:
+  grid:
+    Container ID:  containerd://7324785cdbba81ae592dcddda64df95dd52ca0d1ff0fac89c01a76e1e8858ee1
+    Image:         gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax:5a333086
+    Image ID:      gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax@sha256:3b6758eedd07760aa2e96432ddbf7d8444f320728a13431962af909debb554dd
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      python
+      scripts/run_grid.py
+      pcm
+      twi
+      por
+      --pipelines
+      labse
+      afroxlmr
+      xlmr
+    State:          Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Fri, 04 Dec 2026 20:15:44 +0000
+      Finished:     Fri, 04 Dec 2026 20:44:59 +0000
+    Ready:          False
+    Restart Count:  0
+    Limits:
+      cpu:                2400m
+      ephemeral-storage:  50Gi
+      memory:             12Gi
+      nvidia.com/gpu:     1
+    Requests:
+      cpu:                2
+      ephemeral-storage:  0
+      memory:             10Gi
+      nvidia.com/gpu:     1
+    Environment:
+      TOKTAX_WORK_DIR:       /data/tokenizer-tax-work
+      HF_HOME:               /data/hf_cache
+      HF_HUB_OFFLINE:        1
+      XLMR_COMMIT:           e73636d4f797dec63c3081bb6ed5c7b0bb3f2089
+      OMP_NUM_THREADS:       2
+      MKL_NUM_THREADS:       2
+      OPENBLAS_NUM_THREADS:  2
+      NODE_NAME:              (v1:spec.nodeName)
+    Mounts:
+      /data from data (rw)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   False 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  data:
+    Type:        PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
+    ClaimName:   cmmnh-pv
+    ReadOnly:    false
+QoS Class:       Burstable
+Node-Selectors:  <none>
+Tolerations:     node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                 node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+                 nvidia.com/gpu:PreferNoSchedule op=Exists
+Events:          <none>

@@ -1,0 +1,68 @@
+[20:15:52] device cuda; {"python": "3.12.9", "numpy": "2.3.5", "pandas": "3.0.3", "scikit_learn": "1.8.0", "torch": "2.12.1+cu130", "transformers": "4.57.6", "sentence_transformers": "5.6.0", "gpu": "NVIDIA GeForce RTX 3090", "parquet_commit": "676cfb15a6761c643d860dcb53bac976e5db2dfc", "afroxlmr_commit": "25f27299c247a6b73a767bd82d12444138b19337", "labse_commit": "836121a0533e5664b21c7aacc5d22951f2b8b25b", "xlmr_commit": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089", "precision": "bf16", "node": "hcc-chase-shor-c4709.unl.edu", "code_commit": "5a333086c9cfc7eecb36c4968edece82e5b47a84"}
+[20:15:52] === pcm: 3875 train, 1281 validation, 4154 test ===
+[20:19:26] loaded sentence-transformers/LaBSE on cuda in 214.2 s
+[20:19:32] recorded pcm labse seed 42 validation: {'accuracy': 0.5902, 'macro_f1': 0.4154}
+[20:19:32] recorded pcm labse seed 42 test: {'accuracy': 0.5843, 'macro_f1': 0.4356, 'train_time_s': 4.6133, 'encode_time_s': 4.4043, 'fit_time_s': 0.209, 'peak_gpu_gib': 1.923, 'n_features': 768, 'device': 'cuda'}
+[20:22:45] pcm afroxlmr seed 42: trained in 58 s, peak 4.33 GiB; train loss by epoch 0.7149, 0.5990, 0.5295; validation macro F1 by epoch 0.4111, 0.4639, 0.4708; best epoch 3
+[20:22:47] recorded pcm afroxlmr seed 42 validation: {'accuracy': 0.7377, 'macro_f1': 0.4708, 'best_epoch': 3}
+[20:22:48] recorded pcm afroxlmr seed 42 test: {'accuracy': 0.6948, 'macro_f1': 0.4705, 'train_time_s': 58.1949, 'peak_gpu_gib': 4.3315, 'best_epoch': 3, 'device': 'cuda'}
+[20:23:42] pcm afroxlmr seed 43: trained in 52 s, peak 4.34 GiB; train loss by epoch 0.7099, 0.6072, 0.5464; validation macro F1 by epoch 0.4576, 0.4627, 0.4739; best epoch 3
+[20:23:44] recorded pcm afroxlmr seed 43 validation: {'accuracy': 0.744, 'macro_f1': 0.4739, 'best_epoch': 3}
+[20:23:44] recorded pcm afroxlmr seed 43 test: {'accuracy': 0.6945, 'macro_f1': 0.4706, 'train_time_s': 51.7131, 'peak_gpu_gib': 4.344, 'best_epoch': 3, 'device': 'cuda'}
+[20:24:36] pcm afroxlmr seed 44: trained in 50 s, peak 4.33 GiB; train loss by epoch 0.6913, 0.5920, 0.5355; validation macro F1 by epoch 0.4670, 0.4785, 0.4881; best epoch 3
+[20:24:38] recorded pcm afroxlmr seed 44 validation: {'accuracy': 0.7541, 'macro_f1': 0.4881, 'best_epoch': 3}
+[20:24:39] recorded pcm afroxlmr seed 44 test: {'accuracy': 0.6981, 'macro_f1': 0.4765, 'train_time_s': 49.9975, 'peak_gpu_gib': 4.3327, 'best_epoch': 3, 'device': 'cuda'}
+[20:27:09] pcm xlmr seed 42: trained in 51 s, peak 4.33 GiB; train loss by epoch 0.7387, 0.6446, 0.5722; validation macro F1 by epoch 0.3648, 0.4630, 0.4623; best epoch 2
+[20:27:11] recorded pcm xlmr seed 42 validation: {'accuracy': 0.7338, 'macro_f1': 0.463, 'best_epoch': 2}
+[20:27:11] recorded pcm xlmr seed 42 test: {'accuracy': 0.6719, 'macro_f1': 0.448, 'train_time_s': 50.8841, 'peak_gpu_gib': 4.3303, 'best_epoch': 2, 'device': 'cuda'}
+[20:28:07] pcm xlmr seed 43: trained in 54 s, peak 4.34 GiB; train loss by epoch 0.7384, 0.6710, 0.5991; validation macro F1 by epoch 0.2588, 0.4527, 0.4634; best epoch 3
+[20:28:09] recorded pcm xlmr seed 43 validation: {'accuracy': 0.7237, 'macro_f1': 0.4634, 'best_epoch': 3}
+[20:28:09] recorded pcm xlmr seed 43 test: {'accuracy': 0.676, 'macro_f1': 0.4565, 'train_time_s': 53.7368, 'peak_gpu_gib': 4.344, 'best_epoch': 3, 'device': 'cuda'}
+[20:29:02] pcm xlmr seed 44: trained in 50 s, peak 4.33 GiB; train loss by epoch 0.7407, 0.6681, 0.6048; validation macro F1 by epoch 0.4158, 0.4593, 0.4651; best epoch 3
+[20:29:04] recorded pcm xlmr seed 44 validation: {'accuracy': 0.7182, 'macro_f1': 0.4651, 'best_epoch': 3}
+[20:29:04] recorded pcm xlmr seed 44 test: {'accuracy': 0.6594, 'macro_f1': 0.4502, 'train_time_s': 49.5216, 'peak_gpu_gib': 4.3327, 'best_epoch': 3, 'device': 'cuda'}
+[20:29:05] === twi: 3212 train, 388 validation, 949 test ===
+[20:29:09] loaded sentence-transformers/LaBSE on cuda in 3.7 s
+[20:29:11] recorded twi labse seed 42 validation: {'accuracy': 0.4639, 'macro_f1': 0.434}
+[20:29:11] recorded twi labse seed 42 test: {'accuracy': 0.5068, 'macro_f1': 0.477, 'train_time_s': 1.8938, 'encode_time_s': 1.6992, 'fit_time_s': 0.1946, 'peak_gpu_gib': 1.9745, 'n_features': 768, 'device': 'cuda'}
+[20:29:59] twi afroxlmr seed 42: trained in 45 s, peak 4.90 GiB; train loss by epoch 1.0101, 0.9305, 0.8630; validation macro F1 by epoch 0.3752, 0.4053, 0.3951; best epoch 2
+[20:30:00] recorded twi afroxlmr seed 42 validation: {'accuracy': 0.5696, 'macro_f1': 0.4053, 'best_epoch': 2}
+[20:30:00] recorded twi afroxlmr seed 42 test: {'accuracy': 0.5943, 'macro_f1': 0.424, 'train_time_s': 45.1013, 'peak_gpu_gib': 4.8993, 'best_epoch': 2, 'device': 'cuda'}
+[20:30:49] twi afroxlmr seed 43: trained in 46 s, peak 4.90 GiB; train loss by epoch 1.0081, 0.9300, 0.8709; validation macro F1 by epoch 0.3191, 0.3679, 0.3881; best epoch 3
+[20:30:49] recorded twi afroxlmr seed 43 validation: {'accuracy': 0.5515, 'macro_f1': 0.3881, 'best_epoch': 3}
+[20:30:49] recorded twi afroxlmr seed 43 test: {'accuracy': 0.5922, 'macro_f1': 0.4217, 'train_time_s': 46.2281, 'peak_gpu_gib': 4.8962, 'best_epoch': 3, 'device': 'cuda'}
+[20:32:01] twi afroxlmr seed 44: trained in 69 s, peak 4.88 GiB; train loss by epoch 0.9987, 0.9393, 0.8801; validation macro F1 by epoch 0.3310, 0.3900, 0.3894; best epoch 2
+[20:32:02] recorded twi afroxlmr seed 44 validation: {'accuracy': 0.5541, 'macro_f1': 0.39, 'best_epoch': 2}
+[20:32:02] recorded twi afroxlmr seed 44 test: {'accuracy': 0.589, 'macro_f1': 0.4266, 'train_time_s': 68.8302, 'peak_gpu_gib': 4.8831, 'best_epoch': 2, 'device': 'cuda'}
+[20:33:19] twi xlmr seed 42: trained in 45 s, peak 4.90 GiB; train loss by epoch 1.0190, 0.9955, 0.9619; validation macro F1 by epoch 0.2185, 0.3751, 0.4006; best epoch 3
+[20:33:19] recorded twi xlmr seed 42 validation: {'accuracy': 0.5619, 'macro_f1': 0.4006, 'best_epoch': 3}
+[20:33:19] recorded twi xlmr seed 42 test: {'accuracy': 0.5732, 'macro_f1': 0.4089, 'train_time_s': 45.3493, 'peak_gpu_gib': 4.8993, 'best_epoch': 3, 'device': 'cuda'}
+[20:34:51] twi xlmr seed 43: trained in 46 s, peak 4.90 GiB; train loss by epoch 1.0265, 1.0181, 1.0087; validation macro F1 by epoch 0.2137, 0.2810, 0.2137; best epoch 2
+[20:34:52] recorded twi xlmr seed 43 validation: {'accuracy': 0.4253, 'macro_f1': 0.281, 'best_epoch': 2}
+[20:34:52] recorded twi xlmr seed 43 test: {'accuracy': 0.4194, 'macro_f1': 0.2812, 'train_time_s': 45.9308, 'peak_gpu_gib': 4.8962, 'best_epoch': 2, 'device': 'cuda'}
+[20:36:07] twi xlmr seed 44: trained in 45 s, peak 4.88 GiB; train loss by epoch 1.0316, 1.0078, 0.9729; validation macro F1 by epoch 0.3173, 0.2255, 0.3981; best epoch 3
+[20:36:08] recorded twi xlmr seed 44 validation: {'accuracy': 0.5722, 'macro_f1': 0.3981, 'best_epoch': 3}
+[20:36:08] recorded twi xlmr seed 44 test: {'accuracy': 0.5732, 'macro_f1': 0.3973, 'train_time_s': 45.118, 'peak_gpu_gib': 4.8831, 'best_epoch': 3, 'device': 'cuda'}
+[20:36:09] === por: 3030 train, 767 validation, 3662 test ===
+[20:38:30] loaded sentence-transformers/LaBSE on cuda in 141.1 s
+[20:38:35] recorded por labse seed 42 validation: {'accuracy': 0.6362, 'macro_f1': 0.6337}
+[20:38:35] recorded por labse seed 42 test: {'accuracy': 0.6185, 'macro_f1': 0.5815, 'train_time_s': 4.1365, 'encode_time_s': 4.0009, 'fit_time_s': 0.1357, 'peak_gpu_gib': 2.0397, 'n_features': 768, 'device': 'cuda'}
+[20:40:09] por afroxlmr seed 42: trained in 46 s, peak 4.57 GiB; train loss by epoch 0.9651, 0.7851, 0.7007; validation macro F1 by epoch 0.6019, 0.6144, 0.6391; best epoch 3
+[20:40:10] recorded por afroxlmr seed 42 validation: {'accuracy': 0.6571, 'macro_f1': 0.6391, 'best_epoch': 3}
+[20:40:11] recorded por afroxlmr seed 42 test: {'accuracy': 0.6409, 'macro_f1': 0.5977, 'train_time_s': 46.3118, 'peak_gpu_gib': 4.5652, 'best_epoch': 3, 'device': 'cuda'}
+[20:41:00] por afroxlmr seed 43: trained in 47 s, peak 4.58 GiB; train loss by epoch 1.0016, 0.8384, 0.7549; validation macro F1 by epoch 0.4157, 0.5695, 0.6245; best epoch 3
+[20:41:02] recorded por afroxlmr seed 43 validation: {'accuracy': 0.6506, 'macro_f1': 0.6245, 'best_epoch': 3}
+[20:41:02] recorded por afroxlmr seed 43 test: {'accuracy': 0.6398, 'macro_f1': 0.5759, 'train_time_s': 47.4473, 'peak_gpu_gib': 4.5824, 'best_epoch': 3, 'device': 'cuda'}
+[20:41:50] por afroxlmr seed 44: trained in 45 s, peak 4.56 GiB; train loss by epoch 0.9412, 0.7643, 0.6975; validation macro F1 by epoch 0.5224, 0.6414, 0.6493; best epoch 3
+[20:41:52] recorded por afroxlmr seed 44 validation: {'accuracy': 0.6741, 'macro_f1': 0.6493, 'best_epoch': 3}
+[20:41:52] recorded por afroxlmr seed 44 test: {'accuracy': 0.6617, 'macro_f1': 0.605, 'train_time_s': 45.4846, 'peak_gpu_gib': 4.5623, 'best_epoch': 3, 'device': 'cuda'}
+[20:42:39] por xlmr seed 42: trained in 45 s, peak 4.57 GiB; train loss by epoch 1.0479, 0.9075, 0.7589; validation macro F1 by epoch 0.2402, 0.5463, 0.6607; best epoch 3
+[20:42:41] recorded por xlmr seed 42 validation: {'accuracy': 0.6649, 'macro_f1': 0.6607, 'best_epoch': 3}
+[20:42:41] recorded por xlmr seed 42 test: {'accuracy': 0.5967, 'macro_f1': 0.5795, 'train_time_s': 44.5328, 'peak_gpu_gib': 4.5652, 'best_epoch': 3, 'device': 'cuda'}
+[20:44:05] por xlmr seed 43: trained in 45 s, peak 4.58 GiB; train loss by epoch 1.0281, 0.8571, 0.7071; validation macro F1 by epoch 0.2563, 0.6482, 0.6706; best epoch 3
+[20:44:06] recorded por xlmr seed 43 validation: {'accuracy': 0.6793, 'macro_f1': 0.6706, 'best_epoch': 3}
+[20:44:06] recorded por xlmr seed 43 test: {'accuracy': 0.6532, 'macro_f1': 0.6111, 'train_time_s': 45.0903, 'peak_gpu_gib': 4.5824, 'best_epoch': 3, 'device': 'cuda'}
+[20:44:54] por xlmr seed 44: trained in 46 s, peak 4.56 GiB; train loss by epoch 0.9430, 0.7208, 0.6013; validation macro F1 by epoch 0.6364, 0.6688, 0.7015; best epoch 3
+[20:44:56] recorded por xlmr seed 44 validation: {'accuracy': 0.7093, 'macro_f1': 0.7015, 'best_epoch': 3}
+[20:44:56] recorded por xlmr seed 44 test: {'accuracy': 0.6974, 'macro_f1': 0.6478, 'train_time_s': 45.9258, 'peak_gpu_gib': 4.5623, 'best_epoch': 3, 'device': 'cuda'}
+[20:44:57] done; peak host memory 4639 MiB, threads torch 2, OMP_NUM_THREADS 2
