@@ -1,0 +1,72 @@
+# k8s/job_grid_tfidf.yml: TF-IDF + logistic regression for the eleven languages other than Kinyarwanda, on CPU only,
+# so this pipeline never holds a GPU (Kinyarwanda's TF-IDF ran in the GPU test and reproduced October exactly).
+# Run:    kubectl apply -f k8s/job_grid_tfidf.yml
+# Watch:  kubectl get pods -l job-name=grid-tfidf-cmmnh -o wide -w   then   kubectl logs -f job/grid-tfidf-cmmnh
+# Clean:  kubectl delete job grid-tfidf-cmmnh   (the results on the PVC stay)
+# Fault tolerance: up to 2 retries when the cluster takes the pod away (eviction, node failure), none when the script itself
+# fails with exit code 1: that failure would only repeat. The script is resumable, so a retried pod skips finished runs.
+# Threads: numpy and torch would otherwise start one thread per core of the node, more than the pod's CPUs
+# (the likely cause of the slow CPU parts in the Kinyarwanda test, Dec 4); the log's last line reports the setting.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: grid-tfidf-cmmnh
+  namespace: gp-engine-mizzou-dsa-cloud
+  labels:
+    app: tokenizer-tax
+spec:
+  backoffLimit: 2
+  podFailurePolicy:
+    rules:
+      - action: FailJob            # exit code 1 is the script's own "something is wrong": stop, read the log
+        onExitCodes:
+          containerName: grid
+          operator: In
+          values: [1]
+      - action: Ignore             # the cluster took the pod away: start a new one, not counted as a failure
+        onPodConditions:
+          - type: DisruptionTarget
+  activeDeadlineSeconds: 7200
+  template:
+    metadata:
+      labels:
+        app: tokenizer-tax
+    spec:
+      restartPolicy: Never         # required by podFailurePolicy, and keeps a failed pod for describe and logs
+      containers:
+        - name: grid
+          image: gitlab-registry.nrp-nautilus.io/cmmnh/afrisenti-tokenizer-tax:5a333086   # built from commit 5a333086
+          command: ["python", "scripts/run_grid.py", "swa", "tso", "arq", "por", "twi", "pcm", "ary", "amh", "yor", "ibo", "hau", "--pipelines", "tfidf"]
+          env:
+            - name: TOKTAX_WORK_DIR
+              value: /data/tokenizer-tax-work   # the data from prepare-data, and every output of the grid
+            - name: HF_HOME
+              value: /data/hf_cache             # filled by the prefetch Job
+            - name: HF_HUB_OFFLINE
+              value: "1"                        # no network: only the cached, pinned revisions can load
+            - name: XLMR_COMMIT
+              value: e73636d4f797dec63c3081bb6ed5c7b0bb3f2089   # pinned by the prefetch Job on Dec 4 (results/model_pins.json)
+            - name: OMP_NUM_THREADS
+              value: "2"
+            - name: MKL_NUM_THREADS
+              value: "2"
+            - name: OPENBLAS_NUM_THREADS
+              value: "2"
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName      # recorded on every results row
+          resources:
+            requests:
+              cpu: "2"
+              memory: 4Gi
+            limits:
+              cpu: 2400m
+              memory: 4800Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: cmmnh-pv
