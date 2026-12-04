@@ -1,0 +1,34 @@
+# k8s/pod_copy_results.yml: a short-lived Pod that mounts the PVC so that kubectl cp, which needs a running container,
+# can copy the analysis outputs and the Nautilus results into the repository as evidence. It only waits; delete it as soon
+# as the copy is done (it stops by itself after 30 minutes at most).
+# Run:    kubectl apply -f k8s/pod_copy_results.yml && kubectl wait --for=condition=Ready pod/copy-results-cmmnh --timeout=10m
+# Copy:   kubectl cp copy-results-cmmnh:/data/tokenizer-tax-work/results/analysis evidence/analysis
+# Clean:  kubectl delete pod copy-results-cmmnh
+apiVersion: v1
+kind: Pod
+metadata:
+  name: copy-results-cmmnh
+  namespace: gp-engine-mizzou-dsa-cloud
+  labels:
+    app: tokenizer-tax
+spec:
+  restartPolicy: Never
+  containers:
+    - name: copy
+      image: python:3.12.9-slim         # small, and has tar, which kubectl cp needs
+      command: ["sleep", "1800"]        # waits for the copy; never used to end a Job
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 120m
+          memory: 150Mi
+      volumeMounts:
+        - name: data
+          mountPath: /data
+          readOnly: true                # the copy only reads
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: cmmnh-pv

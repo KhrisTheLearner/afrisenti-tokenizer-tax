@@ -11,6 +11,9 @@ WORKDIR /app
 COPY requirements.txt requirements-image.txt ./
 RUN pip install --no-cache-dir --root-user-action=ignore -c requirements.txt -r requirements-image.txt
 
+# matplotlib for the analysis Job's figures (pinned in requirements.txt), in a small layer of its own so the large layer above stays cached
+RUN pip install --no-cache-dir --root-user-action=ignore -c requirements.txt matplotlib
+
 # Then the code
 COPY . .
 

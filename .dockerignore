@@ -9,8 +9,14 @@ paper/
 notebooks/
 evidence/
 k8s/
-# October's outputs stay out, so a Nautilus run starts from zero (run_grid.py skips runs already in results/grid.csv)
-results/
+# October's outputs stay out, except the reference files the analysis compares against: October's rows, its prediction files
+# (test labels and predicted classes, no tweet text) and the two tables that check the ported analysis code.
+# Nautilus runs write to TOKTAX_WORK_DIR on the PVC, never into the image's results/.
+results/*
+!results/grid.csv
+!results/table_results.csv
+!results/correlations.csv
+!results/predictions
 # The tweets never go into the image, even when it is built from a copy that has them (git ignores them too)
 data/*.parquet
 data/*.npz
