@@ -3,8 +3,8 @@
 # Resumable: every finished run writes its rows to results/grid/<lang>_<pipeline>.csv and one prediction file, and a run that already has both is skipped.
 # One results file per language and pipeline, so Jobs that run at the same time never write the same file; the analysis merges them.
 # Usage, from the repository folder: python scripts/run_grid.py kin swa tso arq por twi pcm ary amh yor ibo hau
-# On Nautilus, TOKTAX_WORK_DIR points the generated data and every output to a folder on the PVC (default: the repository folder),
-# and XLMR_COMMIT pins the XLM-R base revision (required for --pipelines xlmr).
+# TOKTAX_WORK_DIR names the folder for the generated data and every output: a folder on the PVC on Nautilus, a folder outside
+# the repository on your machine (SETUP.md). XLMR_COMMIT pins the XLM-R base revision (required for --pipelines xlmr).
 import argparse, gc, json, os, platform, resource, shutil, sys, time
 from pathlib import Path
 import numpy as np
@@ -19,7 +19,9 @@ from sklearn.pipeline import FeatureUnion, Pipeline
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, Trainer, TrainingArguments, set_seed
 
 ROOT = Path(__file__).resolve().parents[1] # the repository folder, one level above scripts/: the code and the reference files, read only
-WORK = Path(os.environ.get("TOKTAX_WORK_DIR", ROOT)) # the generated data and every output: the repository folder by default, a folder on the PVC on Nautilus
+WORK = Path(os.environ.get("TOKTAX_WORK_DIR", ROOT)).expanduser().resolve() # the generated data and every output
+if WORK == ROOT: # results/ holds October's rows and predictions under the same file names: writing here would overwrite them
+    sys.exit("TOKTAX_WORK_DIR is not set, or it is the repository folder: set it to a folder outside the repository (see SETUP.md)")
 NORM_PATH = WORK / "data" / "afrisenti_normalized.parquet" # every tweet with its normalized text, written by prepare_data.py (Cell 1.1)
 AUDIT_PATH = ROOT / "data" / "afrisenti_audit.csv" # the parquet commit, written by Cell 1.1, kept in git
 FERT_PATH = ROOT / "data" / "afrisenti_fertility.csv" # the tokenizer commits, written by Cell 1.3, kept in git
@@ -28,6 +30,20 @@ GRID_DIR = WORK / "results" / "grid" # one file per language and pipeline, one r
 PRED_DIR = WORK / "results" / "predictions" # one file per language, pipeline and seed
 MODEL_DIR = WORK / "models" # the kept models, ignored by git
 RUN_DIR = WORK / "runs" # Trainer checkpoints, deleted after scoring, ignored by git
+
+def code_commit(): # the commit of the code that runs: the image sets CODE_COMMIT; in a git folder, .git/HEAD names the branch, whose commit is in .git or in packed-refs
+    if os.environ.get("CODE_COMMIT"): return os.environ["CODE_COMMIT"]
+    git = ROOT / ".git"
+    try:
+        head = (git / "HEAD").read_text().strip()
+        if not head.startswith("ref: "): return head # a detached HEAD holds the commit itself
+        ref = head[5:]
+        if (git / ref).is_file(): return (git / ref).read_text().strip()
+        for line in (git / "packed-refs").read_text().splitlines(): # after git gc, branch commits live here
+            if line.endswith(" " + ref): return line.split()[0]
+    except OSError: # no .git folder, as in the image
+        pass
+    return "unknown"
 
 SEED = 42 # the seed of e501 for everything that is not a fine-tuning seed
 AFROXLMR_ID = os.environ.get("GRID_AFROXLMR", "Davlan/afro-xlmr-base") # the environment variable only serves the smoke test with a tiny local model
@@ -79,7 +95,7 @@ ENV = {"python": platform.python_version(), "numpy": np.__version__, "pandas": p
        "gpu": torch.cuda.get_device_name(0) if DEVICE == "cuda" else "none",
        "parquet_commit": audit["parquet_commit"].iloc[0], "afroxlmr_commit": AFROXLMR_COMMIT, "labse_commit": LABSE_COMMIT,
        "xlmr_commit": XLMR_COMMIT or "none", "precision": "bf16" if BF16 else ("fp16" if DEVICE == "cuda" else "fp32"),
-       "node": os.environ.get("NODE_NAME", platform.node()), "code_commit": os.environ.get("CODE_COMMIT", "unknown")} # recorded on every row
+       "node": os.environ.get("NODE_NAME", platform.node()), "code_commit": code_commit()} # recorded on every row
 for d in [GRID_DIR, PRED_DIR, MODEL_DIR, RUN_DIR, WORK / "data"]:
     d.mkdir(parents=True, exist_ok=True)
 log(f"device {DEVICE}; {json.dumps(ENV)}")
@@ -107,7 +123,7 @@ def load_grid(lang, pipeline):
     return pd.read_csv(p) if p.exists() else pd.DataFrame(columns=["lang", "pipeline", "seed", "split"])
 
 def host_peak_mib():
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 # the process's peak memory so far; ru_maxrss is in kilobytes on Linux
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024) # the process's peak memory so far; ru_maxrss is in kilobytes on Linux, in bytes on macOS
 
 def record(lang, pipeline, seed, split, **metrics):
     row = {"lang": lang, "pipeline": pipeline, "seed": seed, "split": split, **metrics, **ENV,

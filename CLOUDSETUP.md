@@ -1,6 +1,6 @@
 # CLOUDSETUP.md: running the study on Nautilus
 
-This guide shows how to rerun the whole study on the [National Research Platform (Nautilus)](https://nrp.ai/documentation/) as Kubernetes Jobs: the data step, the twelve-language grid (TF-IDF, LaBSE, AfroXLMR and the XLM-R base extension, 96 runs) and the analysis. I ran every step below this way in December 2026, and the times and sizes here are the ones I measured; the logs are in [`evidence/`](evidence/). To run the code on your own machine instead, see [`SETUP.md`](SETUP.md).
+This guide shows how to rerun the study on the [National Research Platform (Nautilus)](https://nrp.ai/documentation/) as Kubernetes Jobs: the data step, the twelve-language grid (TF-IDF, LaBSE, AfroXLMR and the XLM-R base extension, 96 runs) and the analysis. I ran every step below this way in December 2026, and the times and sizes here are the ones I measured; the logs are in [`evidence/`](evidence/). To run the code on your own machine instead, see [`SETUP.md`](SETUP.md).
 
 ## What you need
 
@@ -40,25 +40,26 @@ spec:
 
 ## The steps, in order
 
-Run each step from the repository folder, wait until its pod shows `Completed`, read the check in its log, save the log if you want it as evidence, then delete the Job. Deleting a Job never deletes what it wrote to the claim.
+Run each step from the repository folder, wait until its pod shows `Completed`, read the check in its log, save the log if you want it as evidence, then delete the Job. Save your logs and outputs in a new folder such as `rerun/`, so my December 2026 evidence stays as it is. Deleting a Job never deletes what it wrote to the claim.
 
 | Step | Manifest | Image | Requests | Took (Dec 2026) |
 |---|---|---|---|---|
 | 0. GPU check (optional) | `k8s/pod_gpu_check.yml` | `:88de0b4a` | 1 GPU, 1 CPU, 4Gi | 4 s after a 2 min image pull |
-| 1. Data | `k8s/job_prepare_data.yml` | `:d2594729` | 1 CPU, 1Gi | 17 to 42 s after the pull |
+| 1. Data | `k8s/job_prepare_data.yml` | `:d2594729` | 1 CPU, 1Gi | 17 s after a 2 min image pull |
 | 2. Models | `k8s/job_prefetch_models.yml` | `:1047a1f5` | 1 CPU, 6Gi | 80 s after the pull |
 | 3. Kinyarwanda test | `k8s/job_grid_kin.yml` | `:1047a1f5` | 1 GPU, 4 CPU, 16Gi | 12.5 min |
 | 4. TF-IDF, 11 languages | `k8s/job_grid_tfidf.yml` | `:5a333086` | 2 CPU, 4Gi | under 1 min of fitting |
-| 5. GPU batches A to E | `k8s/job_grid_a.yml` … `_e.yml` | `:5a333086` | 1 GPU, 2 CPU, 10Gi | 15 to 25 min each |
+| 5. GPU batches A to E | `k8s/job_grid_a.yml` … `_e.yml` | `:5a333086` | 1 GPU, 2 CPU, 10Gi | 20 to 46 min each |
 | 6. Analysis | `k8s/job_analyze.yml` | `:8a2488e4` | 1 CPU, 2Gi | about 40 s after the pull |
 | 7. Copy the outputs | `k8s/pod_copy_results.yml` | `python:3.12.9-slim` | 0.1 CPU, 128Mi | a few seconds |
 
 The commands for one step, with the data step as the example (the other steps change only the file and the Job name):
 
 ```bash
+mkdir -p rerun
 kubectl apply --dry-run=server -f k8s/job_prepare_data.yml && kubectl apply -f k8s/job_prepare_data.yml
 kubectl get pods -l job-name=prepare-data-cmmnh -o wide -w      # Ctrl+C once it shows Completed or Error
-kubectl logs job/prepare-data-cmmnh > evidence/prepare_data_job.log
+kubectl logs job/prepare-data-cmmnh > rerun/prepare_data_job.log
 kubectl delete job prepare-data-cmmnh
 ```
 
@@ -66,7 +67,7 @@ kubectl delete job prepare-data-cmmnh
 
 `scripts/prepare_data.py` downloads AfriSenti from the Hugging Face Hub at the parquet commit recorded in `data/afrisenti_audit.csv`, normalizes the tweets, removes training rows that copy a validation or test tweet, and retypes the Kinyarwanda test set. It writes `data/afrisenti_normalized.parquet` and `data/kin_test_retyped.csv` under `/data/tokenizer-tax-work`.
 
-Check: the log ends with all 456 audit counts matched and these two hashes, the same on three runs at three sites (SDSC, UNL, Calit2):
+Check: the log ends with all 456 audit counts matched and these two hashes, the same on three runs at three sites: SDSC and UNL in November from a git clone, Calit2 in December from the image:
 
 ```
 saved data/afrisenti_normalized.parquet: 106828 rows, sha256 e6e8b347b2c54726f460dc711a590c971a938dea92847416cffe89953063ce5e
@@ -97,9 +98,9 @@ TF-IDF never needs a GPU, so it runs for the other eleven languages in one CPU J
 | D | amh, ary | 11,565 |
 | E | pcm, twi, por | 10,117 |
 
-Run at most two batches at a time (A and B, then C and D, then E), as my instructor advised for a shared cluster. Five batches rather than one Job per language, because every Job pays fixed costs before any training: 2 to 4 minutes to pull the 3.25 GB image on a new node, and about 74 s to load LaBSE from the network volume.
+Run at most two batches at a time (A and B, then C and D, then E), as my instructor advised for a shared cluster. Five batches rather than one Job per language, because every Job pays a fixed cost before any training: 2 to 4 minutes to pull the 3.25 GB image on a new node. Loading LaBSE from the network volume could also take up to 4.5 minutes for each language.
 
-Check: each batch's log ends with `done; peak host memory … MiB, threads torch 2, OMP_NUM_THREADS 2`. In my runs the peaks were 3.4 to 4.6 GiB of the 10Gi requested.
+Check: each batch's log ends with `done; peak host memory … MiB, threads torch 2, OMP_NUM_THREADS 2`. In my runs the peaks were 3.3 to 4.5 GiB of the 10Gi requested.
 
 ### 6. Analysis
 
@@ -107,16 +108,15 @@ Check: each batch's log ends with `done; peak host memory … MiB, threads torch
 
 Check: the log starts with `port check: … match` and ends with `ANALYSIS DONE`.
 
-### 7. Copy the outputs into the repository
+### 7. Copy the outputs
 
 `kubectl cp` needs a running container, and a finished Job has none, so a small Pod mounts the claim (read only) while you copy:
 
 ```bash
 kubectl apply -f k8s/pod_copy_results.yml && kubectl wait --for=condition=Ready pod/copy-results-cmmnh --timeout=10m
-mkdir -p evidence/nautilus_results
-kubectl cp copy-results-cmmnh:/data/tokenizer-tax-work/results/analysis evidence/analysis
-kubectl cp copy-results-cmmnh:/data/tokenizer-tax-work/results/grid evidence/nautilus_results/grid
-kubectl cp copy-results-cmmnh:/data/tokenizer-tax-work/results/predictions evidence/nautilus_results/predictions
+kubectl cp copy-results-cmmnh:/data/tokenizer-tax-work/results/analysis rerun/analysis
+kubectl cp copy-results-cmmnh:/data/tokenizer-tax-work/results/grid rerun/grid
+kubectl cp copy-results-cmmnh:/data/tokenizer-tax-work/results/predictions rerun/predictions
 kubectl delete pod copy-results-cmmnh
 ```
 
@@ -144,7 +144,7 @@ To build your own: push this repository to a project on NRP GitLab (public, so n
 
 ## When something goes wrong
 
-- **The pod stays `Pending`.** Read the reason: `kubectl describe pod -l job-name=<job> | tail -n 8`. `Insufficient nvidia.com/gpu` means every listed GPU is busy: wait, it starts on its own. `Insufficient cpu` or `Insufficient memory` means the request is larger than what free GPU nodes have. My batches first asked for 4 CPU and 16Gi and waited 16 minutes; with 2 CPU and 10Gi they got a node in seconds.
+- **The pod stays `Pending`.** Read the reason: `kubectl describe pod -l job-name=<job> | tail -n 8`. `Insufficient nvidia.com/gpu` means every listed GPU is busy: wait, it starts on its own. `Insufficient cpu` or `Insufficient memory` means the request is larger than what free GPU nodes have. My batches first asked for 4 CPU and 16Gi and waited 16 minutes; with 2 CPU and 10Gi, batch A got a node within seconds.
 - **`ImagePullBackOff` or `ErrImagePull`.** The tag does not exist yet: the pipeline for that commit has not finished, or failed.
 - **`Error` with exit code 1.** One of the checks failed. Read the end of the log first: it says which check and why.
 - **Exit code 137.** Out of memory: raise the memory request and limit (keep the limit within 20 percent of the request, as NRP requires).
@@ -153,4 +153,4 @@ To build your own: push this repository to a project on NRP GitLab (public, so n
 
 ## NRP rules these manifests follow
 
-Limits within 20 percent of requests; resource use within NRP's targets (in December 2026 the GPU batches used 33 to 46 percent of their memory request, the TF-IDF Job 26 percent); no Job ends with `sleep` (only the copy Pod waits, for at most 30 minutes, and is deleted right after the copy); finished Jobs and Pods deleted once their logs are saved.
+Limits within 20 percent of requests; resource use within NRP's targets (in December 2026 the GPU batches used 33 to 45 percent of their memory request, the TF-IDF Job 26 percent); no Job ends with `sleep` (only the copy Pod waits, for at most 30 minutes, and is deleted right after the copy); finished Jobs and Pods deleted once their logs are saved.

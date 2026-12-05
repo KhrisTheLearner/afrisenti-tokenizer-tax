@@ -4,7 +4,7 @@
 # All checks on the data run before anything is written. If one fails, the script stops with exit code 1 and writes nothing, so the Job shows Failed.
 # It prints counts only, never a tweet, so its log can be kept in the repository as evidence.
 # Usage, from the repository folder: python scripts/prepare_data.py
-# On Nautilus, TOKTAX_WORK_DIR points the outputs to a folder on the PVC (default: the repository folder).
+# TOKTAX_WORK_DIR names the folder for the outputs: a folder on the PVC on Nautilus, a folder outside the repository on your machine (SETUP.md).
 import hashlib, json, os, platform, random, re, resource, socket, sys, time
 from pathlib import Path
 import pandas as pd
@@ -17,11 +17,27 @@ datasets.disable_progress_bars() # no progress bars in the Job log
 huggingface_hub.utils.disable_progress_bars() # nor while the files download
 
 ROOT = Path(__file__).resolve().parents[1] # the repository folder, one level above scripts/, as in run_grid.py: the code and the reference files, read only
-WORK = Path(os.environ.get("TOKTAX_WORK_DIR", ROOT)) # where the outputs go: the repository folder by default; on Nautilus a folder on the PVC, so the image's files are never hidden
+WORK = Path(os.environ.get("TOKTAX_WORK_DIR", ROOT)).expanduser().resolve() # where the outputs go; on Nautilus a folder on the PVC, so the image's files are never hidden
+if WORK == ROOT: # the repository holds October's files, read only; the grid and the analysis need the same folder as this script
+    sys.exit("TOKTAX_WORK_DIR is not set, or it is the repository folder: set it to a folder outside the repository (see SETUP.md)")
 AUDIT_PATH = ROOT / "data" / "afrisenti_audit.csv" # Cell 1.1's counts from October, kept in git: the reference this run must match, read only
 NORM_PATH = WORK / "data" / "afrisenti_normalized.parquet" # output 1: every tweet with its normalized text; ignored by git
 RETYPED_PATH = WORK / "data" / "kin_test_retyped.csv" # output 2: the retyped Kinyarwanda test set; ignored by git
 CHECK_PATH = WORK / "results" / "prepare_data_check.json" # output 3: a short summary of this run, counts and file hashes only, safe to commit
+
+def code_commit(): # the commit of the code that runs: the image sets CODE_COMMIT; in a git folder, .git/HEAD names the branch, whose commit is in .git or in packed-refs
+    if os.environ.get("CODE_COMMIT"): return os.environ["CODE_COMMIT"]
+    git = ROOT / ".git"
+    try:
+        head = (git / "HEAD").read_text().strip()
+        if not head.startswith("ref: "): return head # a detached HEAD holds the commit itself
+        ref = head[5:]
+        if (git / ref).is_file(): return (git / ref).read_text().strip()
+        for line in (git / "packed-refs").read_text().splitlines(): # after git gc, branch commits live here
+            if line.endswith(" " + ref): return line.split()[0]
+    except OSError: # no .git folder, as in the image
+        pass
+    return "unknown"
 
 REPO = "shmuhammad/AfriSenti-twitter-sentiment" # the dataset on the Hugging Face Hub
 LANGS = ["kin", "swa", "tso", "arq", "por", "twi", "pcm", "ary", "amh", "yor", "ibo", "hau"] # kin first, then the order the grid will run
@@ -251,9 +267,9 @@ back_retyped = pd.read_csv(RETYPED_PATH) # read back
 check(back_retyped.shape == out.shape and int(back_retyped["changed"].sum()) == found["changed"], "the retyped file does not read back")
 
 summary = {"script": "scripts/prepare_data.py",
-           "code_commit": os.environ.get("CODE_COMMIT") or ((ROOT / ".git" / "HEAD").read_text().strip() if (ROOT / ".git" / "HEAD").exists() else "unknown"), # the image records its commit in CODE_COMMIT; a git checkout has it in .git/HEAD
+           "code_commit": code_commit(),
            "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "host": socket.gethostname(), # on Kubernetes the host name is the pod name
-           "seconds": round(time.time() - T0, 1), "peak_memory_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), # ru_maxrss is in kilobytes on Linux
+           "seconds": round(time.time() - T0, 1), "peak_memory_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024)), # ru_maxrss is in kilobytes on Linux, in bytes on macOS
            "parquet_commit": SHA, "parquet_branch_today": TODAY, "versions": VERSIONS,
            "checks_passed": {"sizes": len(SIZES), "expected_kin": len(EXPECTED_KIN), "october_audit": int(audit_df.size), "expected_retyped": len(EXPECTED_RETYPED)},
            "rows_per_split": {k: int(v) for k, v in back["split"].value_counts().items()},

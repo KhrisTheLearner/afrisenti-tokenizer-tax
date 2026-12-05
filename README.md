@@ -24,7 +24,9 @@ The paper is in [`paper/`](paper/Mumaragishyika_2026_tokenizer_tax.pdf). The cod
 | Cell 1.2 | Retypes the 1,026 Kinyarwanda test tweets with texting rules, seed 42 | `data/kin_test_retyped.csv` (not stored here) |
 | Cell 1.3 | Tokens per word under the AfroXLMR and LaBSE vocabularies, unknown tokens and the out-of-vocabulary rate | `data/afrisenti_fertility.csv`, `data/kin_retyped_tokens.csv` |
 | Cell 1.4 | The pretraining coverage class of each language, read from the models' papers | `data/coverage.csv` |
-| `scripts/run_grid.py` | The three pipelines on a list of languages; resumable, one row per finished run | `results/grid.csv`, `results/predictions/`, the LaBSE embeddings in `data/labse_*.npz` (not stored here, about 300 MB) and the Kinyarwanda and Swahili models in `models/` (not stored here, about 7 GB) |
+| `scripts/prepare_data.py` | Cells 1.1 and 1.2 as one script, for reruns: rebuilds the two data files and stops unless they match October's counts | `data/afrisenti_normalized.parquet`, `data/kin_test_retyped.csv` and `results/prepare_data_check.json`, in the folder `TOKTAX_WORK_DIR` names |
+| `scripts/run_grid.py` | The three pipelines on a list of languages, plus XLM-R base since December 2026; resumable, one row per finished run | In October, `results/grid.csv` and `results/predictions/`. Since December 2026, in the folder `TOKTAX_WORK_DIR` names: `results/grid/` (one file per language and pipeline), `results/predictions/`, the LaBSE embeddings in `data/labse_*.npz` (about 300 MB) and the Kinyarwanda and Swahili models in `models/` (about 7 GB) |
+| `scripts/analyze_grid.py` | For reruns: checks that it reproduces Cells 2.2 and 2.3 on October's files, then compares a rerun with October and redoes the correlation tests, with XLM-R base | `results/analysis/`, in the folder `TOKTAX_WORK_DIR` names |
 | `notebooks/02_results.ipynb`, Cell 2.1 | The retyping test | `results/table_retyping.csv` |
 | Cell 2.2 | Results per language with paired bootstrap intervals, and the compute table | `results/table_results.csv`, `results/table_runs.csv`, `results/table_compute.csv` |
 | Cell 2.3 | The correlation tests and the main figure | `results/correlations.csv`, `results/gain_by_coverage.csv`, `results/fig_gain_vs_tpw.pdf` |
@@ -35,29 +37,20 @@ The paper is in [`paper/`](paper/Mumaragishyika_2026_tokenizer_tax.pdf). The cod
 | Cell 2.8 | The suite scored by the kept models | `results/suite_predictions.csv`, `results/table_suite.csv`, `results/table_suite_by_label.csv` |
 | Cell 2.9 | The paper's tables as LaTeX | `results/tables/` |
 | `paper/` | The paper and its LaTeX source (ACL format) | |
+| `Dockerfile`, `.gitlab-ci.yml`, `k8s/`, `evidence/` | The image, its build, the Kubernetes manifests, and the logs and results of my December 2026 rerun on Nautilus | |
 
 Every result is written to a file the moment it exists, and every Markdown note under a cell was written after that cell's real output.
 
 ## Run it
 
-Python 3.12. The grid and Cells 2.6 and 2.8 need a GPU; my runs used one NVIDIA RTX 4000 Ada. Everything else runs on a CPU.
+The notebooks hold the printed outputs of my October 2026 runs: they are the record of how the paper's results were made. To rerun the data step, the grid and the main tests, use the three scripts in `scripts/`. They use the notebooks' settings and check themselves against October's files. The later analyses of notebook 02 (Cells 2.1 and 2.4 to 2.9) have no script and stay as October ran them. To run the notebooks and the grid exactly as I did in October, use release v1.0.0 (`git checkout v1.0.0`, or the Zenodo archive): its README gives the steps.
 
-```bash
-git clone https://github.com/KhrisTheLearner/afrisenti-tokenizer-tax.git
-cd afrisenti-tokenizer-tax
-python3 -m venv .venv
-source .venv/bin/activate            # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-```
+To run the scripts:
 
-1. Open `notebooks/01_data.ipynb` and run all cells. Cell 1.1 downloads the dataset from the Hugging Face Hub, records the commit it got in `data/afrisenti_audit.csv`, and stops if the split sizes differ from the ones in the paper. Cell 1.3 records the two tokenizers' commits in `data/afrisenti_fertility.csv` and stops if Kinyarwanda no longer reproduces the preliminary study's tokenizer counts, so a changed file upstream cannot slip in unnoticed.
-2. Run the grid from the repository folder. It loads the two models at the commits Cell 1.3 recorded. Kinyarwanda goes first, and the script stops if it does not reproduce the preliminary study. The 60 runs took about two hours on a shared server, and a run that is already finished is skipped.
+- on your own machine, see [`SETUP.md`](SETUP.md);
+- on the National Research Platform (Nautilus), as Kubernetes Jobs, see [`CLOUDSETUP.md`](CLOUDSETUP.md). I reran the data step, the grid and the main tests this way in December 2026, with XLM-R base added; the logs and results are in [`evidence/`](evidence/).
 
-   ```bash
-   nohup python scripts/run_grid.py kin swa tso arq por twi pcm ary amh yor ibo hau > results/grid.log 2>&1 &
-   ```
-
-3. Open `notebooks/02_results.ipynb` and run all cells. Cells 2.6 and 2.8 load the kept models from `models/`.
+Python 3.12. The data step, TF-IDF and the analysis run on a CPU; the fine-tunes need an NVIDIA GPU, and LaBSE is slow without one.
 
 ## Settings and seeds
 
@@ -87,7 +80,8 @@ This repository stores no tweets. The files that hold them are rebuilt by the no
 ## Notes on reading the notebooks
 
 - In the comments, e101 to e501 are my notebooks from the preliminary study. Cells 1.1 and 1.3 stop unless Kinyarwanda reproduces the counts that study printed, so the twelve languages go through the same operations.
-- The printed outputs come from the October 2026 runs. The project folder was then called `final_project`, which is the name the printed paths show. The only code change since those runs is the folder check at the top of each notebook cell: it looked for that name and now looks for the `data/` folder. Two comments in the grid script were updated the same way.
+- The printed outputs come from the October 2026 runs. The project folder was then called `final_project`, which is the name the printed paths show. The only change to the notebooks since those runs is the folder check at the top of each cell: it looked for that name and now looks for the `data/` folder.
+- The grid script changed in December 2026 for the rerun on Nautilus: it writes one results file per language and pipeline into the folder `TOKTAX_WORK_DIR` names, and it adds XLM-R base. Notebook 02 still reads October's `results/grid.csv`, so it shows October's results, not a rerun's; `scripts/analyze_grid.py` reads a rerun.
 - The suite was committed in my earlier repository (commit `9f721ac`, the one the paper cites) before any model scored it. This repository starts from the final state, so that commit is not in its history.
 
 ## What this does not claim

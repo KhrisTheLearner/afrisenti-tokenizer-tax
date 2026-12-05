@@ -10,7 +10,7 @@
 #   5. the compute and resource tables, per pipeline and per node, next to October's compute table.
 # Before using the Nautilus results, the script recomputes October's table and correlations from October's own files with the
 # ported code and stops if they differ from results/table_results.csv and results/correlations.csv: the port is checked, not assumed.
-# Inputs: October's results/ in the image (read only); the Nautilus outputs under TOKTAX_WORK_DIR (default: the repository folder).
+# Inputs: October's results/ in the repository or the image (read only); the rerun's outputs under TOKTAX_WORK_DIR, which must be another folder.
 # Outputs: TOKTAX_WORK_DIR/results/analysis/ (CSV tables, summary.json, two figures as PDF and PNG). CPU only; no tweet is printed.
 # Usage, from the repository folder: python scripts/analyze_grid.py
 import json, os, platform, sys
@@ -25,7 +25,9 @@ matplotlib.use("Agg") # no screen in a pod
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[1] # the repository folder: code, reference files and October's results, read only
-WORK = Path(os.environ.get("TOKTAX_WORK_DIR", ROOT)) # the Nautilus data and outputs
+WORK = Path(os.environ.get("TOKTAX_WORK_DIR", ROOT)).expanduser().resolve() # the rerun's data and outputs
+if WORK == ROOT: # the analysis compares the rerun with October's files, so the two must be in different folders
+    sys.exit("TOKTAX_WORK_DIR is not set, or it is the repository folder: set it to the folder the grid wrote to (see SETUP.md)")
 AUDIT_PATH = ROOT / "data" / "afrisenti_audit.csv" # the split sizes and the parquet commit
 FERT_PATH = ROOT / "data" / "afrisenti_fertility.csv" # tokens per word and the tokenizer commits, Cell 1.3
 COV_PATH = ROOT / "data" / "coverage.csv" # the pretraining coverage classes, Cell 1.4
